@@ -15,6 +15,15 @@ a,
   padding: 3px;
 }
 
+.white-link {
+  color: var(--color-heading);
+  text-decoration: none;
+}
+
+.white-link:hover {
+  background-color: transparent;
+}
+
 .orange {
   text-decoration: none;
   color: rgb(204,88,40);

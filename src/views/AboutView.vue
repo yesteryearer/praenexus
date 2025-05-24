@@ -1,6 +1,6 @@
 <template>
   <div class="about">
-    <h1>This is an about page</h1>
+    <h1>Praenexus is a tool designed to capture and manage the current state of Praelexian resources and operations.</h1>
   </div>
 </template>
 
