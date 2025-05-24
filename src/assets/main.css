@@ -8,9 +8,16 @@
 }
 
 a,
-.green {
+.blue {
   text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
+  color: rgb(20, 73, 131);
+  transition: 0.4s;
+  padding: 3px;
+}
+
+.orange {
+  text-decoration: none;
+  color: rgb(204,88,40);
   transition: 0.4s;
   padding: 3px;
 }
