@@ -8,9 +8,7 @@ defineProps<{
   <div class="greetings">
     <h1><span class="blue">{{ msg }}</span><slot></slot></h1>
     <h3>
-      An internal management tool for all Praelexian business and operations.
-      <a href="https://vite.dev/" target="_blank" rel="noopener">Vite</a> +
-      <a href="https://vuejs.org/" target="_blank" rel="noopener">Vue 3</a>. What's next?
+      An internal tool for the management of all things Praelexian.
     </h3>
   </div>
 </template>
