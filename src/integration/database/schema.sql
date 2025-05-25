@@ -49,8 +49,8 @@ CREATE TABLE employees (
     total_projects_completed INTEGER DEFAULT 0,
     current_project_count INTEGER DEFAULT 0,
     skills TEXT[],
-    performance_score DECIMAL(3,2),
-    last_status_change TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    last_status_change TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    assigned_until DATE
 );
 
 CREATE TABLE projects (
@@ -230,7 +230,6 @@ SELECT
     COUNT(DISTINCT tm.employee_id) FILTER (WHERE tm.is_active = true) AS current_members,
     COUNT(DISTINCT p.id) FILTER (WHERE p.active = true) AS active_projects,
     COUNT(DISTINCT p.id) FILTER (WHERE p.status = 'completed') AS completed_projects,
-    AVG(e.performance_score) AS avg_team_performance,
     ARRAY_AGG(DISTINCT e.title) FILTER (WHERE tm.is_active = true) AS team_roles
 FROM teams t
 LEFT JOIN team_members tm ON t.id = tm.team_id

@@ -7,6 +7,13 @@ An operating based system for tracking, managing, and orchestrating the internal
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running
 - Ensure Docker Desktop is started before running any docker commands
 
+### Important: Docker Daemon Status
+⚠️ **Before running any commands, ensure the Docker daemon is running:**
+- Check that Docker Desktop is open and fully initialized
+- Look for the Docker icon in your system tray (Windows) or menu bar (Mac)
+- The icon should be steady, not blinking or showing an error state
+- If Docker is not running, start Docker Desktop and wait for it to fully load
+
 ### Running the Application
 
 1. **Start Docker Desktop** - Make sure Docker is running (check for Docker icon in system tray/menu bar)
