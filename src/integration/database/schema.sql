@@ -50,7 +50,8 @@ CREATE TABLE employees (
     current_project_count INTEGER DEFAULT 0,
     skills TEXT[],
     last_status_change TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    assigned_until DATE
+    assigned_until DATE,
+    role VARCHAR(50) DEFAULT 'citizen' CHECK (role IN ('citizen', 'resident', 'visitor'))
 );
 
 CREATE TABLE projects (

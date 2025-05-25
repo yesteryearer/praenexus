@@ -15,8 +15,6 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
-    "@types/pg": "^8.15.2",
-    "pg": "^8.16.0",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0"
   },

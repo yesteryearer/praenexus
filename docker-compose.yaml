@@ -7,33 +7,53 @@ services:
       POSTGRES_USER: praenexus_user
       POSTGRES_PASSWORD: praenexus_password
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./src/integration/database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U praenexus_user -d praenexus_db"]
+      test: ['CMD-SHELL', 'pg_isready -U praenexus_user -d praenexus_db']
       interval: 10s
       timeout: 5s
       retries: 5
-    
+
+  praenexus-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: praenexus-backend
+    ports:
+      - '3001:3001'
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=praenexus_db
+      - DB_USER=praenexus_user
+      - DB_PASSWORD=praenexus_password
+      - DB_SSL=false
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
   praenexus-frontend:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: praenexus-frontend
     ports:
-      - "3000:3000"
+      - '3000:3000'
     volumes:
       - .:/app
       - /app/node_modules
     environment:
       - NODE_ENV=development
-      - DATABASE_URL=postgresql://praenexus_user:praenexus_password@postgres:5432/praenexus_db
+      - VITE_API_URL=http://localhost:3001
     depends_on:
-      postgres:
-        condition: service_healthy
+      - praenexus-backend
     restart: unless-stopped
 
 volumes:

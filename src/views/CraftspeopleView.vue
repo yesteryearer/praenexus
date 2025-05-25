@@ -3,15 +3,16 @@
     <div class="header">
       <h1>Craftspeople</h1>
       <div class="header-accent"></div>
+      <p class="header-subtitle">The skilled demos of our polis</p>
     </div>
-    
+
     <div class="actions">
       <button @click="showAddModal = true" class="add-button">
         <span class="button-text">Add Craftsperson</span>
       </button>
     </div>
 
-    <div class="list-container">
+    <div class="list-container" v-if="!loading">
       <div class="table-wrapper">
         <table>
           <thead>
@@ -21,7 +22,6 @@
               <th>Skills</th>
               <th>Status</th>
               <th>Availability</th>
-              <th>Performance</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -31,7 +31,9 @@
               <td class="title-cell">{{ craftsperson.title }}</td>
               <td class="skills-cell">
                 <div class="skills-container">
-                  <span v-for="skill in craftsperson.skills" :key="skill" class="skill-tag">{{ skill }}</span>
+                  <span v-for="skill in craftsperson.skills" :key="skill" class="skill-tag">{{
+                    skill
+                  }}</span>
                 </div>
               </td>
               <td>
@@ -41,29 +43,22 @@
               </td>
               <td class="availability-cell">
                 <div class="availability-info">
-                  <span v-if="craftsperson.status === 'assigned' && craftsperson.assigned_until" class="availability-text">
+                  <span
+                    v-if="craftsperson.status === 'assigned' && craftsperson.assigned_until"
+                    class="availability-text"
+                  >
                     Until {{ formatDate(craftsperson.assigned_until) }}
                   </span>
-                  <span v-else-if="craftsperson.status === 'available'" class="availability-text available">
+                  <span
+                    v-else-if="craftsperson.status === 'available'"
+                    class="availability-text available"
+                  >
                     Available now
                   </span>
                   <span v-else-if="craftsperson.status === 'leave'" class="availability-text leave">
                     On leave
                   </span>
-                  <span v-else class="availability-text">
-                    Status pending
-                  </span>
-                </div>
-              </td>
-              <td class="performance-cell">
-                <div class="performance-indicator">
-                  <div class="performance-bar">
-                    <div 
-                      class="performance-fill" 
-                      :style="{ width: (craftsperson.performance_score * 20) + '%' }"
-                    ></div>
-                  </div>
-                  <span class="performance-score">{{ craftsperson.performance_score }}/5</span>
+                  <span v-else class="availability-text"> Status pending </span>
                 </div>
               </td>
               <td class="actions-cell">
@@ -80,46 +75,52 @@
       </div>
     </div>
 
+    <div v-else class="loading-container">
+      <div class="loading-spinner"></div>
+    </div>
+
     <div v-if="showAddModal" class="modal-overlay" @click="closeModal">
       <div class="modal" @click.stop>
         <div class="modal-header">
-          <h2>Add New Craftsperson</h2>
+          <h2>Welcome a New Citizen</h2>
           <div class="modal-accent"></div>
         </div>
-        
+
         <form @submit.prevent="addCraftsperson" class="modal-form">
           <div class="form-row">
             <div class="form-group">
               <label for="name">Name</label>
-              <input type="text" id="name" v-model="newCraftsperson.name" required>
+              <input type="text" id="name" v-model="newCraftsperson.name" required />
             </div>
             <div class="form-group">
               <label for="surname">Surname</label>
-              <input type="text" id="surname" v-model="newCraftsperson.surname" required>
+              <input type="text" id="surname" v-model="newCraftsperson.surname" required />
             </div>
           </div>
 
           <div class="form-group">
             <label for="email">Email</label>
-            <input type="email" id="email" v-model="newCraftsperson.email" required>
+            <input type="email" id="email" v-model="newCraftsperson.email" required />
           </div>
 
           <div class="form-group">
             <label for="title">Title</label>
-            <input type="text" id="title" v-model="newCraftsperson.title" required>
+            <input type="text" id="title" v-model="newCraftsperson.title" required />
           </div>
 
           <div class="form-group">
             <label for="skills">Skills</label>
-            <input 
-              type="text" 
-              id="skills" 
-              v-model="skillsInput" 
+            <input
+              type="text"
+              id="skills"
+              v-model="skillsInput"
               placeholder="Enter skills separated by commas"
               @input="updateSkills"
-            >
+            />
             <div class="skills-preview">
-              <span v-for="skill in newCraftsperson.skills" :key="skill" class="skill-tag">{{ skill }}</span>
+              <span v-for="skill in newCraftsperson.skills" :key="skill" class="skill-tag">{{
+                skill
+              }}</span>
             </div>
           </div>
 
@@ -133,31 +134,18 @@
                 <option value="leave">Leave</option>
               </select>
             </div>
-            <div class="form-group">
-              <label for="performance">Performance Score</label>
-              <input 
-                type="number" 
-                id="performance" 
-                v-model="newCraftsperson.performance_score" 
-                min="0" 
-                max="5" 
-                step="0.1"
-              >
-            </div>
           </div>
 
           <div class="form-group" v-if="newCraftsperson.status === 'assigned'">
             <label for="assigned_until">Assignment End Date</label>
-            <input 
-              type="date" 
-              id="assigned_until" 
-              v-model="newCraftsperson.assigned_until"
-            >
+            <input type="date" id="assigned_until" v-model="newCraftsperson.assigned_until" />
           </div>
 
           <div class="modal-actions">
             <button type="button" @click="closeModal" class="cancel-button">Cancel</button>
-            <button type="submit" class="submit-button">Add Craftsperson</button>
+            <button type="submit" class="submit-button" :disabled="loading">
+              Add Craftsperson
+            </button>
           </div>
         </form>
       </div>
@@ -166,73 +154,89 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import type { Craftsperson } from '@/types/craftsperson'
+import { CraftspersonService } from '@/services/CraftspersonService'
+import { DatabaseApi } from '@/integration/api/DatabaseApi'
 
-interface Craftsperson {
-  id: string
-  name: string
-  surname: string
-  email: string
-  title: string
-  status: 'available' | 'assigned' | 'open' | 'leave'
-  skills: string[]
-  performance_score: number
-  active: boolean
-  current_project_count: number
-  total_projects_completed: number
-  assigned_until?: string
-}
-
+const api = new DatabaseApi(import.meta.env.VITE_API_URL || 'http://localhost:3001')
+const craftspersonService = new CraftspersonService(api)
 const craftspeople = ref<Craftsperson[]>([])
 const showAddModal = ref(false)
 const skillsInput = ref('')
+const loading = ref(true)
 
-const newCraftsperson = ref({
+const newCraftsperson = ref<Omit<Craftsperson, 'id' | 'created_at' | 'updated_at'>>({
   name: '',
   surname: '',
   email: '',
   title: '',
-  status: 'available' as 'available' | 'assigned' | 'open' | 'leave',
-  skills: [] as string[],
-  performance_score: 0,
+  status: 'available',
+  skills: [],
   active: true,
   current_project_count: 0,
   total_projects_completed: 0,
-  assigned_until: ''
+  assigned_until: '',
+})
+
+const loadCraftspeople = async () => {
+  try {
+    loading.value = true
+    craftspeople.value = await craftspersonService.getAllCraftspeople()
+  } catch (error) {
+    console.error('Failed to load craftspeople:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  loadCraftspeople()
 })
 
 const formatDate = (dateString: string) => {
   const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', { 
-    month: 'short', 
-    day: 'numeric', 
-    year: 'numeric' 
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
   })
 }
 
 const updateSkills = () => {
   newCraftsperson.value.skills = skillsInput.value
     .split(',')
-    .map(skill => skill.trim())
-    .filter(skill => skill.length > 0)
+    .map((skill) => skill.trim())
+    .filter((skill) => skill.length > 0)
 }
 
-const addCraftsperson = () => {
-  const craftsperson: Craftsperson = {
-    id: crypto.randomUUID(),
-    ...newCraftsperson.value,
-    assigned_until: newCraftsperson.value.assigned_until || undefined
+const addCraftsperson = async () => {
+  try {
+    loading.value = true
+    const craftsperson = await craftspersonService.addCraftsperson(newCraftsperson.value)
+    craftspeople.value.push(craftsperson)
+    closeModal()
+  } catch (error) {
+    console.error('Failed to add craftsperson:', error)
+  } finally {
+    loading.value = false
   }
-  craftspeople.value.push(craftsperson)
-  closeModal()
 }
 
-const editCraftsperson = (craftsperson: Craftsperson) => {
-  // TODO: Implement edit functionality
-}
+// const editCraftsperson = async (_craftsperson: Craftsperson) => {
+//   // TODO: Implement edit functionality
+// }
 
-const removeCraftsperson = (id: string) => {
-  craftspeople.value = craftspeople.value.filter(c => c.id !== id)
+const removeCraftsperson = async (id: string) => {
+  try {
+    loading.value = true
+    await craftspersonService.deleteCraftsperson(id)
+    craftspeople.value = craftspeople.value.filter((c) => c.id !== id)
+  } catch (error) {
+    console.error('Failed to remove craftsperson:', error)
+  } finally {
+    loading.value = false
+  }
 }
 
 const closeModal = () => {
@@ -244,11 +248,10 @@ const closeModal = () => {
     title: '',
     status: 'available',
     skills: [],
-    performance_score: 0,
     active: true,
     current_project_count: 0,
     total_projects_completed: 0,
-    assigned_until: ''
+    assigned_until: '',
   }
   skillsInput.value = ''
 }
@@ -259,6 +262,7 @@ const closeModal = () => {
   padding: 2rem;
   color: var(--color-text);
   min-height: 100vh;
+  background: var(--color-background);
 }
 
 .header {
@@ -276,10 +280,18 @@ const closeModal = () => {
 
 .header-accent {
   width: 60px;
-  height: 3px;
+  height: 2px;
   background: linear-gradient(90deg, var(--color-text), transparent);
   margin-top: 0.5rem;
+  opacity: 0.4;
+}
+
+.header-subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text);
   opacity: 0.6;
+  font-style: italic;
+  margin-top: 0.5rem;
 }
 
 .actions {
@@ -289,27 +301,48 @@ const closeModal = () => {
 }
 
 .add-button {
-  background: linear-gradient(135deg, #1a4a83, #2563eb);
-  color: white;
-  border: none;
+  background: var(--color-background-soft);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
   padding: 0.75rem 1.5rem;
-  border-radius: 8px;
+  border-radius: 4px;
   cursor: pointer;
   transition: all 0.3s ease;
-  font-weight: 500;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
+  font-weight: 400;
 }
 
 .add-button:hover {
+  background: var(--color-background-mute);
   transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
 }
 
 .list-container {
   background: var(--color-background-soft);
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--color-border);
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-text);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .table-wrapper {
@@ -323,14 +356,12 @@ table {
 
 th {
   background: var(--color-background-mute);
-  padding: 1.25rem 1rem;
+  padding: 1rem;
   text-align: left;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-heading);
   font-size: 0.875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 2px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .table-row {
@@ -348,7 +379,7 @@ td {
 }
 
 .name-cell {
-  font-weight: 500;
+  font-weight: 400;
   color: var(--color-heading);
 }
 
@@ -367,18 +398,16 @@ td {
   background: var(--color-background);
   color: var(--color-text);
   padding: 0.25rem 0.5rem;
-  border-radius: 4px;
+  border-radius: 2px;
   font-size: 0.75rem;
   border: 1px solid var(--color-border);
 }
 
 .status-badge {
-  padding: 0.375rem 0.75rem;
-  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  border-radius: 2px;
   font-size: 0.75rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-weight: 400;
 }
 
 .status-badge.available {
@@ -418,38 +447,11 @@ td {
 
 .availability-text.available {
   color: rgb(34, 197, 94);
-  font-weight: 500;
   opacity: 1;
 }
 
 .availability-text.leave {
   color: rgb(156, 163, 175);
-  opacity: 0.7;
-}
-
-.performance-indicator {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.performance-bar {
-  width: 60px;
-  height: 6px;
-  background: var(--color-border);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.performance-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e);
-  transition: width 0.3s ease;
-}
-
-.performance-score {
-  font-size: 0.75rem;
-  color: var(--color-text);
   opacity: 0.7;
 }
 
@@ -459,31 +461,30 @@ td {
 }
 
 .action-button {
-  padding: 0.375rem 0.75rem;
-  border: none;
-  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
   cursor: pointer;
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 400;
   transition: all 0.2s ease;
+  background: var(--color-background);
 }
 
 .action-button.edit {
-  background: rgba(59, 130, 246, 0.1);
   color: rgb(59, 130, 246);
 }
 
 .action-button.edit:hover {
-  background: rgba(59, 130, 246, 0.2);
+  background: rgba(59, 130, 246, 0.1);
 }
 
 .action-button.delete {
-  background: rgba(239, 68, 68, 0.1);
   color: rgb(239, 68, 68);
 }
 
 .action-button.delete:hover {
-  background: rgba(239, 68, 68, 0.2);
+  background: rgba(239, 68, 68, 0.1);
 }
 
 .modal-overlay {
@@ -492,33 +493,33 @@ td {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.4);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1000;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(2px);
 }
 
 .modal {
   background: var(--color-background);
-  border-radius: 16px;
+  border-radius: 8px;
   width: 100%;
   max-width: 600px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--color-border);
 }
 
 .modal-header {
-  padding: 2rem 2rem 1rem;
+  padding: 1.5rem 1.5rem 1rem;
   border-bottom: 1px solid var(--color-border);
 }
 
 .modal-header h2 {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 500;
+  font-size: 1.25rem;
+  font-weight: 400;
   color: var(--color-heading);
 }
 
@@ -527,11 +528,11 @@ td {
   height: 2px;
   background: linear-gradient(90deg, var(--color-text), transparent);
   margin-top: 0.5rem;
-  opacity: 0.6;
+  opacity: 0.4;
 }
 
 .modal-form {
-  padding: 2rem;
+  padding: 1.5rem;
 }
 
 .form-row {
@@ -548,16 +549,16 @@ td {
   display: block;
   margin-bottom: 0.5rem;
   color: var(--color-heading);
-  font-weight: 500;
+  font-weight: 400;
   font-size: 0.875rem;
 }
 
 .form-group input,
 .form-group select {
   width: 100%;
-  padding: 0.75rem;
+  padding: 0.5rem;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--color-background);
   color: var(--color-text);
   transition: border-color 0.2s ease;
@@ -566,9 +567,8 @@ td {
 
 .form-group input:focus,
 .form-group select:focus {
-  border-color: rgb(59, 130, 246);
+  border-color: var(--color-text);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 .skills-preview {
@@ -589,32 +589,34 @@ td {
 
 .submit-button,
 .cancel-button {
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
   cursor: pointer;
-  font-weight: 500;
+  font-weight: 400;
   transition: all 0.2s ease;
+  background: var(--color-background);
 }
 
 .submit-button {
-  background: linear-gradient(135deg, #1a4a83, #2563eb);
-  color: white;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
+  color: var(--color-text);
 }
 
 .submit-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
+  background: var(--color-background-mute);
+}
+
+.submit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .cancel-button {
-  background: var(--color-background-mute);
   color: var(--color-text);
 }
 
 .cancel-button:hover {
-  background: var(--color-border);
+  background: var(--color-background-mute);
 }
 
 @media (max-width: 768px) {
