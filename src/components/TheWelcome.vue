@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import WelcomeItem from './WelcomeItem.vue'
+import SubjectItem from './SubjectItem.vue'
 import ClientIcon from './icons/IconClients.vue'
 import CraftspeopleIcon from './icons/CraftspeopleTooling.vue'
 import TeamIcon from './icons/IconTeam.vue'
@@ -10,7 +10,7 @@ const openReadmeInEditor = () => fetch('/__open-in-editor?file=README.md')
 </script>
 
 <template>
-  <WelcomeItem>
+  <SubjectItem>
     <template #icon>
       <CraftspeopleIcon />
     </template>
@@ -19,9 +19,9 @@ const openReadmeInEditor = () => fetch('/__open-in-editor?file=README.md')
     </template>
 
     Praelexis is home to a collective of virtuosos—software engineers, data scientists, and machine learning architects who transform complex challenges into elegant solutions. Our culture thrives on intellectual curiosity, cross-disciplinary collaboration, and an unwavering commitment to technical mastery.
-  </WelcomeItem>
+  </SubjectItem>
 
-  <WelcomeItem>
+  <SubjectItem>
     <template #icon>
       <TeamIcon />
     </template>
@@ -30,9 +30,9 @@ const openReadmeInEditor = () => fetch('/__open-in-editor?file=README.md')
     </template>
 
     Our talent constellation forms purpose-built teams, each a center of excellence dedicated to pushing the boundaries of their domain.
-  </WelcomeItem>
+  </SubjectItem>
 
-  <WelcomeItem>
+  <SubjectItem>
     <template #icon>
       <ClientIcon />
     </template>
@@ -41,9 +41,9 @@ const openReadmeInEditor = () => fetch('/__open-in-editor?file=README.md')
     </template>
 
     We partner with visionary organizations, guiding them through transformative journeys via strategic consultancy and bespoke engagements.
-  </WelcomeItem>
+  </SubjectItem>
 
-  <WelcomeItem>
+  <SubjectItem>
     <template #icon>
       <ProjectIcon />
     </template>
@@ -52,14 +52,16 @@ const openReadmeInEditor = () => fetch('/__open-in-editor?file=README.md')
     </template>
         
     Our portfolio chronicles a legacy of innovation—ventures that have shaped industries and those currently redefining what's possible.
-  </WelcomeItem>
+  </SubjectItem>
 
-  <WelcomeItem>
+  <SubjectItem>
     <template #icon>
       <SupportIcon />
     </template>
-    <template #heading>Support Praenexus</template>
+    <template #heading>
+      <router-link to="/support" class="white-link">Support <span class="combined-word"><span class="blue">Prae</span><span class="orange">Nexus</span></span></router-link>
+    </template>
 
-    Help us evolve PraeNexus into something extraordinary. Share your insights at rocco@praelexis.com, or fuel our mission with a coffee contribution.
-  </WelcomeItem>
+    Help us evolve this metatool into something extraordinary. Share your insights at rocco@praelexis.com, or fuel our mission with a coffee contribution.
+  </SubjectItem>
 </template>

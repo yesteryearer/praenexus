@@ -19,6 +19,7 @@ import HelloWorld from './components/FrontPage.vue'
             <RouterLink to="/teams">Teams</RouterLink>
             <RouterLink to="/clients">Clients</RouterLink>
             <RouterLink to="/projects">Projects</RouterLink>
+            <RouterLink to="/metadata">Metadata</RouterLink>
             <RouterLink to="/support">Support</RouterLink>
           </div>
         </nav>
@@ -34,13 +35,11 @@ import HelloWorld from './components/FrontPage.vue'
 <style scoped>
 .app-container {
   display: flex;
-  min-height: 100vh;
   position: relative;
 }
 
 header {
   line-height: 1.5;
-  height: 100vh;
   width: 280px;
   padding: 2rem;
   border-right: 1px solid var(--color-border);
@@ -54,18 +53,17 @@ header {
 }
 
 .main-content {
-  width: calc(100% - clamp(180px, 20vw, 280px));
+  width: 100%;
   padding: 2rem;
-  margin-left: clamp(180px, 20vw, 280px);
-  min-height: 100vh;
+  margin-left: calc(clamp(180px, 20vw, 280px) + 2rem);
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .main-content > * {
   width: 100%;
-  max-width: 900px;
+  max-width: none;
 }
 
 .logo {
@@ -158,7 +156,6 @@ nav a.router-link-exact-active {
   }
 
   header {
-    height: auto;
     position: relative;
     width: 100%;
     border-right: none;
@@ -169,7 +166,6 @@ nav a.router-link-exact-active {
     width: 100%;
     margin-left: 0;
     padding: 1.5rem;
-    min-height: calc(100vh - var(--header-height));
   }
 
   .logo {

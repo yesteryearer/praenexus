@@ -1,4 +1,4 @@
-# Praenexus
+# <span class="blue">Prae</span><span class="orange">Nexus</span>
 An operating based system for tracking, managing, and orchestrating the internal workings of Praelexis.
 
 ## Docker Setup & Development

@@ -1,8 +1,8 @@
 <template>
   <div class="support">
-    <h1>Support Praenexus</h1>
+    <h1>Support <span class="combined-word"><span class="blue">Prae</span><span class="orange">Nexus</span></span></h1>
     <div class="content">
-      <p>Help us evolve PraeNexus into something extraordinary. Share your insights at <a href="mailto:rocco@praelexis.com">rocco@praelexis.com</a>, or fuel our mission with a coffee contribution.</p>
+      <p>Help us evolve this metatool into something extraordinary. Share your insights at <a href="mailto:rocco@praelexis.com">rocco@praelexis.com</a>, or fuel our mission with a coffee contribution.</p>
       <img src="@/assets/snufkin-chillin.jpg" alt="Snufkin chilling" class="snufkin-image" />
     </div>
   </div>

@@ -6,7 +6,7 @@ defineProps<{
 
 <template>
   <div class="greetings">
-    <h1><span class="blue">{{ msg }}</span><slot></slot></h1>
+    <h1><span class="combined-word"><span class="blue">{{ msg }}</span><slot></slot></span></h1>
     <h3>
       An internal tool for the management of all things Praelexian.
     </h3>
