@@ -4,87 +4,188 @@ import HelloWorld from './components/FrontPage.vue'
 </script>
 
 <template>
-  <header>
-    <img alt="Praelexis logo" class="logo" src="@/assets/praelexis-logo.png" width="248" height="251" />
+  <div class="app-container">
+    <header>
+      <img alt="Praelexis logo" class="logo" src="@/assets/praelexis-logo.png" width="248" height="251" />
 
-    <div class="wrapper">
-      <HelloWorld msg="Prae"><span class="orange">Nexus</span></HelloWorld>
+      <div class="wrapper">
+        <HelloWorld msg="Prae"><span class="orange">Nexus</span></HelloWorld>
 
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
-        <RouterLink to="/craftspeople">Craftspeople</RouterLink>
-        <RouterLink to="/teams">Teams</RouterLink>
-        <RouterLink to="/clients">Clients</RouterLink>
-        <RouterLink to="/projects">Projects</RouterLink>
-        <RouterLink to="/support">Support</RouterLink>
-      </nav>
-    </div>
-  </header>
+        <nav>
+          <div class="nav-links">
+            <RouterLink to="/">Home</RouterLink>
+            <RouterLink to="/about">About</RouterLink>
+            <RouterLink to="/craftspeople">Craftspeople</RouterLink>
+            <RouterLink to="/teams">Teams</RouterLink>
+            <RouterLink to="/clients">Clients</RouterLink>
+            <RouterLink to="/projects">Projects</RouterLink>
+            <RouterLink to="/support">Support</RouterLink>
+          </div>
+        </nav>
+      </div>
+    </header>
 
-  <RouterView />
+    <main class="main-content">
+      <RouterView />
+    </main>
+  </div>
 </template>
 
 <style scoped>
+.app-container {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+}
+
 header {
   line-height: 1.5;
-  max-height: 100vh;
+  height: 100vh;
+  width: 20%;
+  padding: 2rem;
+  border-right: 1px solid var(--color-border);
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-background);
+}
+
+.main-content {
+  width: 80%;
+  padding: 2rem 4rem;
+  margin-left: 20%;
+  min-height: 100vh;
+  max-width: 1600px;
+  display: flex;
+  flex-direction: column;
 }
 
 .logo {
   display: block;
-  margin: 0 auto 2rem;
+  margin: 0 0 2rem 0;
+  max-width: 100%;
+  height: auto;
+  max-height: 15vh;
+  object-fit: contain;
+}
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: space-between;
 }
 
 nav {
   width: 100%;
-  font-size: 12px;
-  text-align: center;
-  margin-top: 2rem;
+  margin-top: auto;
 }
 
-nav a.router-link-exact-active {
-  color: var(--color-text);
-}
-
-nav a.router-link-exact-active:hover {
-  background-color: transparent;
+.nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 nav a {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
+  display: block;
+  padding: 0.75rem 1rem;
+  text-decoration: none;
+  color: var(--color-text);
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  font-size: 0.95rem;
+  border: none;
 }
 
-nav a:first-of-type {
-  border: 0;
+nav a:hover {
+  background-color: var(--color-background-soft);
+  transform: translateX(4px);
+}
+
+nav a.router-link-exact-active {
+  background-color: var(--color-background-soft);
+  color: var(--color-heading);
+  font-weight: 500;
 }
 
 @media (min-width: 1024px) {
   header {
     display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .logo {
-    margin: 0 2rem 0 0;
+    margin: 0 0 2rem 0;
   }
 
   header .wrapper {
     display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
   }
 
   nav {
-    text-align: left;
-    margin-left: -1rem;
-    font-size: 1rem;
-    padding: 1rem 0;
-    margin-top: 1rem;
+    width: 100%;
   }
 }
 
+@media (max-width: 1600px) {
+  .main-content {
+    padding: 2rem 3rem;
+  }
+}
+
+@media (max-width: 1200px) {
+  .main-content {
+    padding: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    flex-direction: column;
+  }
+
+  header {
+    height: auto;
+    position: relative;
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .main-content {
+    width: 100%;
+    margin-left: 0;
+    padding: 1.5rem;
+  }
+
+  .logo {
+    max-height: 10vh;
+  }
+
+  .wrapper {
+    justify-content: flex-start;
+  }
+
+  nav {
+    margin-top: 2rem;
+  }
+
+  .nav-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  nav a {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+  }
+}
 </style>
