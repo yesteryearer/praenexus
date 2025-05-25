@@ -1,9 +1,9 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
-DROP TABLE IF EXISTS metadata CASCADE;
-DROP TABLE IF EXISTS team_members CASCADE;
 DROP TABLE IF EXISTS project_employees CASCADE;
+DROP TABLE IF EXISTS team_members CASCADE;
+DROP TABLE IF EXISTS metadata CASCADE;
 DROP TABLE IF EXISTS projects CASCADE;
 DROP TABLE IF EXISTS employees CASCADE;
 DROP TABLE IF EXISTS teams CASCADE;
@@ -35,7 +35,7 @@ CREATE TABLE teams (
 
 CREATE TABLE employees (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    user_id UUID UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+    user_id UUID,
     email VARCHAR(255) NOT NULL,
     name VARCHAR(255) NOT NULL,
     surname VARCHAR(255) NOT NULL,
@@ -56,7 +56,7 @@ CREATE TABLE employees (
 CREATE TABLE projects (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     client VARCHAR(255) NOT NULL,
-    team UUID REFERENCES teams(id),
+    team_id UUID,
     start_date DATE NOT NULL,
     end_date DATE,
     active BOOLEAN DEFAULT true,
@@ -70,13 +70,7 @@ CREATE TABLE projects (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     completed_at TIMESTAMP WITH TIME ZONE,
-    days_overdue INTEGER GENERATED ALWAYS AS (
-        CASE 
-            WHEN end_date IS NOT NULL AND CURRENT_DATE > end_date AND active = true 
-            THEN EXTRACT(DAY FROM CURRENT_DATE - end_date)::INTEGER 
-            ELSE 0 
-        END
-    ) STORED
+    days_overdue INTEGER DEFAULT 0
 );
 
 CREATE TABLE metadata (
@@ -98,26 +92,24 @@ CREATE TABLE metadata (
 
 CREATE TABLE team_members (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    team_id UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
-    employee_id UUID NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+    team_id UUID NOT NULL,
+    employee_id UUID NOT NULL,
     role_in_team VARCHAR(100),
     joined_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     left_at TIMESTAMP WITH TIME ZONE,
-    is_active BOOLEAN DEFAULT true,
-    UNIQUE(team_id, employee_id, joined_at)
+    is_active BOOLEAN DEFAULT true
 );
 
 CREATE TABLE project_employees (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-    employee_id UUID NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+    project_id UUID NOT NULL,
+    employee_id UUID NOT NULL,
     assigned_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     removed_at TIMESTAMP WITH TIME ZONE,
     role_in_project VARCHAR(100),
     allocation_percentage DECIMAL(5,2) DEFAULT 100.00,
     hours_logged DECIMAL(10,2) DEFAULT 0.00,
-    is_active BOOLEAN DEFAULT true,
-    UNIQUE(project_id, employee_id, assigned_at)
+    is_active BOOLEAN DEFAULT true
 );
 
 CREATE INDEX idx_users_email ON users(email);
@@ -128,12 +120,15 @@ CREATE INDEX idx_employees_status ON employees(status);
 CREATE INDEX idx_employees_active ON employees(active);
 CREATE INDEX idx_projects_active ON projects(active);
 CREATE INDEX idx_projects_client ON projects(client);
-CREATE INDEX idx_projects_team ON projects(team);
+CREATE INDEX idx_projects_team ON projects(team_id);
 CREATE INDEX idx_projects_dates ON projects(start_date, end_date);
 CREATE INDEX idx_metadata_timestamp ON metadata(timestamp);
 CREATE INDEX idx_metadata_type_timestamp ON metadata(metadata_type, timestamp);
-
 CREATE INDEX idx_employees_skills ON employees USING GIN(skills);
+CREATE INDEX idx_team_members_team_id ON team_members(team_id);
+CREATE INDEX idx_team_members_employee_id ON team_members(employee_id);
+CREATE INDEX idx_project_employees_project_id ON project_employees(project_id);
+CREATE INDEX idx_project_employees_employee_id ON project_employees(employee_id);
 
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
@@ -155,33 +150,6 @@ CREATE TRIGGER update_teams_updated_at BEFORE UPDATE ON teams
 CREATE TRIGGER update_projects_updated_at BEFORE UPDATE ON projects
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-CREATE OR REPLACE FUNCTION update_employee_project_count()
-RETURNS TRIGGER AS $$
-BEGIN
-    IF TG_OP = 'INSERT' OR (TG_OP = 'UPDATE' AND NEW.is_active = true AND OLD.is_active = false) THEN
-        UPDATE employees 
-        SET current_project_count = current_project_count + 1,
-            status = CASE WHEN status = 'available' THEN 'assigned' ELSE status END
-        WHERE id = NEW.employee_id;
-    ELSIF TG_OP = 'DELETE' OR (TG_OP = 'UPDATE' AND NEW.is_active = false AND OLD.is_active = true) THEN
-        UPDATE employees 
-        SET current_project_count = GREATEST(current_project_count - 1, 0)
-        WHERE id = COALESCE(OLD.employee_id, NEW.employee_id);
-        
-        UPDATE employees 
-        SET status = 'available'
-        WHERE id = COALESCE(OLD.employee_id, NEW.employee_id)
-        AND current_project_count = 0
-        AND status = 'assigned';
-    END IF;
-    RETURN NEW;
-END;
-$$ LANGUAGE 'plpgsql';
-
-CREATE TRIGGER update_employee_project_count_trigger
-AFTER INSERT OR UPDATE OR DELETE ON project_employees
-FOR EACH ROW EXECUTE FUNCTION update_employee_project_count();
-
 CREATE OR REPLACE FUNCTION capture_metadata_snapshot(snapshot_type VARCHAR DEFAULT 'daily_snapshot')
 RETURNS void AS $$
 BEGIN
@@ -198,20 +166,20 @@ BEGIN
         metadata_type
     )
     SELECT 
-        COUNT(DISTINCT e.id),
-        COUNT(DISTINCT p.id),
-        COUNT(DISTINCT e.id) FILTER (WHERE e.status = 'available'),
-        COUNT(DISTINCT t.id),
-        COUNT(DISTINCT p.id) FILTER (WHERE p.active = true),
-        COUNT(DISTINCT p.id) FILTER (WHERE p.completed_at >= CURRENT_DATE - INTERVAL '30 days'),
-        COUNT(DISTINCT e.id) FILTER (WHERE e.created_at >= CURRENT_DATE - INTERVAL '30 days'),
-        AVG(EXTRACT(DAY FROM (COALESCE(p.end_date, CURRENT_DATE) - p.start_date))) FILTER (WHERE p.id IS NOT NULL),
-        (COUNT(DISTINCT e.id) FILTER (WHERE e.status = 'assigned')::DECIMAL / NULLIF(COUNT(DISTINCT e.id), 0)) * 100,
-        snapshot_type
-    FROM employees e
-    CROSS JOIN projects p
-    CROSS JOIN teams t
-    WHERE e.active = true;
+        (SELECT COUNT(*) FROM employees WHERE active = true),
+        (SELECT COUNT(*) FROM projects),
+        (SELECT COUNT(*) FROM employees WHERE status = 'available' AND active = true),
+        (SELECT COUNT(*) FROM teams),
+        (SELECT COUNT(*) FROM projects WHERE active = true),
+        (SELECT COUNT(*) FROM projects WHERE completed_at >= CURRENT_DATE - INTERVAL '30 days'),
+        (SELECT COUNT(*) FROM employees WHERE created_at >= CURRENT_DATE - INTERVAL '30 days'),
+        (SELECT AVG(EXTRACT(DAY FROM (COALESCE(end_date, CURRENT_DATE) - start_date))) FROM projects),
+        CASE 
+            WHEN (SELECT COUNT(*) FROM employees WHERE active = true) > 0 
+            THEN ((SELECT COUNT(*) FROM employees WHERE status = 'assigned' AND active = true)::DECIMAL / (SELECT COUNT(*) FROM employees WHERE active = true)) * 100
+            ELSE 0 
+        END,
+        snapshot_type;
 END;
 $$ LANGUAGE 'plpgsql';
 
@@ -250,7 +218,7 @@ SELECT
         ELSE 0 
     END AS budget_utilization
 FROM projects p
-LEFT JOIN teams t ON p.team = t.id
+LEFT JOIN teams t ON p.team_id = t.id
 LEFT JOIN project_employees pe ON p.id = pe.project_id AND pe.is_active = true
 GROUP BY p.id, p.name, p.client, t.name, p.status, p.progress_percentage, 
          p.start_date, p.end_date, p.days_overdue, p.budget, p.actual_cost;
@@ -267,5 +235,5 @@ SELECT
 FROM teams t
 LEFT JOIN team_members tm ON t.id = tm.team_id
 LEFT JOIN employees e ON tm.employee_id = e.id
-LEFT JOIN projects p ON t.id = p.team
+LEFT JOIN projects p ON t.id = p.team_id
 GROUP BY t.id, t.name;
