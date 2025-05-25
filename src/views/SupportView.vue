@@ -38,8 +38,8 @@ a:hover {
 }
 
 .snufkin-image {
-  width: 100%;
-  max-width: 500px;
+  width: 70%;
+  max-width: 350px;
   margin-top: 2rem;
   border-radius: 8px;
   display: block;

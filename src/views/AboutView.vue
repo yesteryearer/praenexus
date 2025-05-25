@@ -1,6 +1,6 @@
 <template>
   <div class="about">
-    <TitleBar title="Purpose Beyond Profit" subtitle="Our Ethos" />
+    <TitleBar title="Purpose Beyond Profit" subtitle="Ethos" />
 
     <div class="hero">
       <h1>

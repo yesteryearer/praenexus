@@ -38,6 +38,11 @@ const router = createRouter({
       component: () => import('../views/ClientsView.vue'),
     },
     {
+      path: '/metadata',
+      name: 'metadata',
+      component: () => import('../views/MetadataView.vue'),
+    },
+    {
       path: '/support',
       name: 'support',
       component: () => import('../views/SupportView.vue'),
