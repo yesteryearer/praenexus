@@ -1,6 +1,6 @@
 <template>
   <div class="about">
-    <h1>Praenexus delivers comprehensive oversight of Praelexian resources and operations, giving you the clarity to make informed decisions..</h1>
+    <h1>Praenexus delivers comprehensive oversight of Praelexian resources and operations, giving you the clarity to make informed decisions.</h1>
     
     <div class="etymology-section">
       <div class="etymology-card">

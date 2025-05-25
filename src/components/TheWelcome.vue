@@ -18,7 +18,7 @@ const openReadmeInEditor = () => fetch('/__open-in-editor?file=README.md')
       <router-link to="/craftspeople" class="white-link">Craftspeople</router-link>
     </template>
 
-    At Praelexis, our employees are highly skilled software engineers, data scientists, and machine learning experts who craft innovative solutions. We believe in continuous learning, collaboration, and delivering excellence through our diverse team of technology professionals.
+    Praelexis is home to a collective of virtuosos—software engineers, data scientists, and machine learning architects who transform complex challenges into elegant solutions. Our culture thrives on intellectual curiosity, cross-disciplinary collaboration, and an unwavering commitment to technical mastery.
   </WelcomeItem>
 
   <WelcomeItem>
@@ -29,7 +29,7 @@ const openReadmeInEditor = () => fetch('/__open-in-editor?file=README.md')
       <router-link to="/teams" class="white-link">Teams</router-link>
     </template>
 
-    Our work force is organised into specialised teams, each with a focus on a specific area of expertise.
+    Our talent constellation forms purpose-built teams, each a center of excellence dedicated to pushing the boundaries of their domain.
   </WelcomeItem>
 
   <WelcomeItem>
@@ -40,7 +40,7 @@ const openReadmeInEditor = () => fetch('/__open-in-editor?file=README.md')
       <router-link to="/clients" class="white-link">Clients</router-link>
     </template>
 
-    The clients we engage with through consultancy or other means.
+    We partner with visionary organizations, guiding them through transformative journeys via strategic consultancy and bespoke engagements.
   </WelcomeItem>
 
   <WelcomeItem>
@@ -51,7 +51,7 @@ const openReadmeInEditor = () => fetch('/__open-in-editor?file=README.md')
       <router-link to="/projects" class="white-link">Projects</router-link>
     </template>
         
-    The present and past projects of the company.
+    Our portfolio chronicles a legacy of innovation—ventures that have shaped industries and those currently redefining what's possible.
   </WelcomeItem>
 
   <WelcomeItem>
@@ -60,6 +60,6 @@ const openReadmeInEditor = () => fetch('/__open-in-editor?file=README.md')
     </template>
     <template #heading>Support Praenexus</template>
 
-    You can support the ongoing effort to develop PraeNexus by sending recommendations to <a href="mailto:rocco@praelexis.com">rocco@praelexis.com</a>, or simply buying me a coffee!
+    Help us evolve PraeNexus into something extraordinary. Share your insights at rocco@praelexis.com, or fuel our mission with a coffee contribution.
   </WelcomeItem>
 </template>
