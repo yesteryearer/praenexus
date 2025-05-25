@@ -57,7 +57,6 @@ header {
   padding: 2rem 4rem;
   margin-left: 20%;
   min-height: 100vh;
-  max-width: 1600px;
   display: flex;
   flex-direction: column;
 }
@@ -163,6 +162,7 @@ nav a.router-link-exact-active {
     width: 100%;
     margin-left: 0;
     padding: 1.5rem;
+    min-height: calc(100vh - var(--header-height));
   }
 
   .logo {

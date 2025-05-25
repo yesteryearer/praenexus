@@ -1,7 +1,7 @@
 <template>
   <div class="about">
     <div class="hero">
-      <h1>Praenexus delivers comprehensive oversight of Praelexian resources and operations, giving you the clarity to make informed decisions.</h1>
+      <h1>Praelexis is home to virtuosos—software engineers, data scientists, and machine learning architects who transform complex challenges into elegant solutions. Our culture thrives on intellectual curiosity and technical mastery.</h1>
     </div>
     
     <div class="etymology">
@@ -38,9 +38,10 @@
 <style>
 .about {
   width: 100%;
-  max-width: 1400px;
   margin: 0 auto;
-  padding: 0;
+  padding: 0 2rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .hero {
@@ -48,17 +49,18 @@
 }
 
 .hero h1 {
-  font-size: 2.8rem;
-  line-height: 1.2;
+  font-size: 2.2rem;
+  line-height: 1.3;
   font-weight: 500;
   color: var(--color-heading);
-  max-width: 1000px;
+  max-width: 1200px;
 }
 
 .etymology {
   background: var(--color-background-soft);
   border-radius: 16px;
   padding: 3rem;
+  margin-bottom: 2rem;
 }
 
 .etymology h2 {
@@ -139,7 +141,6 @@
 
 @media (max-width: 1200px) {
   .about {
-    max-width: 100%;
     padding: 0 2rem;
   }
 
@@ -154,15 +155,15 @@
 
 @media (max-width: 768px) {
   .about {
-    padding: 0 1rem;
+    padding: 0 1.5rem;
   }
 
   .hero {
-    margin-bottom: 2.5rem;
+    margin-bottom: 2rem;
   }
 
   .hero h1 {
-    font-size: 2rem;
+    font-size: 1.8rem;
   }
 
   .etymology {
