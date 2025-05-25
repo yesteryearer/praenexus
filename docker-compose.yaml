@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: praenexus-postgres
+    environment:
+      POSTGRES_DB: praenexus_db
+      POSTGRES_USER: praenexus_user
+      POSTGRES_PASSWORD: praenexus_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    
+  praenexus-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: praenexus-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

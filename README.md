@@ -3,10 +3,16 @@ An operating based system for tracking, managing, and orchestrating the internal
 
 # Local Development
 
-From within projects top level directory structure, run:
+To get this running:
 
-`npm run dev`
+1. Save the following files in your project root:
+   - `docker-compose.yaml`
+   - `Dockerfile` 
+   - `.dockerignore`
 
-The project should then be accessble at:
+2. Run:
+   ```
+   docker-compose up -d
+   ```
 
-```http://localhost:5173/```, or whatever else port the terminal outputted.
+That's it! Your Vue app will be accessible at http://localhost:3000 and your database will be ready to connect to.
