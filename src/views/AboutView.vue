@@ -56,20 +56,23 @@
 <style>
 .about {
   width: 100%;
+  min-height: 100vh;
   margin: 0 auto;
-  padding: 0 2rem;
+  padding: 4vh 2rem 6vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   max-width: 700px;
+  box-sizing: border-box;
 }
 
 .purpose {
-  margin-bottom: 5rem;
+  margin-bottom: 6vh;
   width: 100%;
   display: flex;
   justify-content: center;
   position: relative;
+  flex-shrink: 0;
 }
 
 .purpose-content {
@@ -77,11 +80,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.5rem;
+  gap: 2vh;
 }
 
 .purpose h1 {
-  font-size: 2.5rem;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
   font-weight: 300;
   color: var(--color-heading);
   text-align: center;
@@ -92,7 +95,7 @@
 }
 
 .purpose-accent {
-  width: 60px;
+  width: clamp(40px, 8vw, 60px);
   height: 1px;
   background: linear-gradient(90deg, 
     rgba(20, 73, 131, 0.8) 0%, 
@@ -125,13 +128,14 @@
 }
 
 .hero {
-  margin-bottom: 4rem;
+  margin-bottom: 6vh;
   width: 100%;
+  flex-shrink: 0;
 }
 
 .hero h1 {
-  font-size: 1.25rem;
-  line-height: 1.8;
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  line-height: 1.6;
   font-weight: 350;
   color: var(--color-heading);
   max-width: 650px;
@@ -143,31 +147,32 @@
 .etymology {
   background: var(--color-background-soft);
   border-radius: 12px;
-  padding: 2.5rem;
-  margin-bottom: 2rem;
+  padding: clamp(2rem, 4vh, 3rem);
+  margin-bottom: 6vh;
   width: 100%;
   box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+  flex-shrink: 0;
 }
 
 .etymology h2 {
-  font-size: 1.5rem;
+  font-size: clamp(1.2rem, 3vw, 1.5rem);
   font-weight: 450;
-  margin-bottom: 2.5rem;
+  margin-bottom: 3vh;
   color: var(--color-heading);
   letter-spacing: -0.01em;
 }
 
 .etymology-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 3rem;
-  margin-bottom: 3rem;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: clamp(2rem, 5vh, 4rem);
+  margin-bottom: 3vh;
 }
 
 .etymology-card {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 .word {
@@ -177,14 +182,14 @@
 }
 
 .word h3 {
-  font-size: 1.4rem;
+  font-size: clamp(1.1rem, 2.5vw, 1.4rem);
   font-weight: 450;
   margin: 0;
   letter-spacing: -0.01em;
 }
 
 .pronunciation {
-  font-size: 0.95rem;
+  font-size: clamp(0.8rem, 2vw, 0.95rem);
   color: var(--color-text);
   opacity: 0.7;
   margin: 0;
@@ -193,19 +198,19 @@
 .details {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .definition {
-  font-size: 0.95rem;
-  line-height: 1.6;
+  font-size: clamp(0.8rem, 2vw, 0.95rem);
+  line-height: 1.5;
   margin: 0;
   color: var(--color-text);
   opacity: 0.9;
 }
 
 .origin {
-  font-size: 0.85rem;
+  font-size: clamp(0.75rem, 1.8vw, 0.85rem);
   color: var(--color-text);
   opacity: 0.7;
   margin: 0;
@@ -222,9 +227,9 @@
 }
 
 .meaning {
-  font-size: 1.1rem;
+  font-size: clamp(0.9rem, 2.2vw, 1.1rem);
   line-height: 1.6;
-  padding-top: 2rem;
+  padding-top: 2vh;
   border-top: 1px solid var(--color-border);
   color: var(--color-heading);
   font-weight: 350;
@@ -233,16 +238,16 @@
 
 .quotes {
   width: 100%;
-  margin-top: 4rem;
   display: flex;
   flex-direction: column;
-  gap: 3rem;
+  gap: 4vh;
+  flex-shrink: 0;
 }
 
 .quote {
   background: var(--color-background-soft);
   border-radius: 12px;
-  padding: 2.5rem;
+  padding: clamp(2rem, 4vh, 3rem);
   position: relative;
   box-shadow: 0 1px 3px rgba(0,0,0,0.02);
 }
@@ -250,81 +255,46 @@
 .quote::before {
   content: '"';
   position: absolute;
-  top: 1rem;
-  left: 1.5rem;
-  font-size: 4rem;
+  top: 1.5rem;
+  left: 2rem;
+  font-size: clamp(2.5rem, 6vw, 4rem);
   color: var(--color-text);
   opacity: 0.1;
   font-family: serif;
 }
 
 .quote-text {
-  font-size: 1.2rem;
+  font-size: clamp(0.9rem, 2.2vw, 1.2rem);
   line-height: 1.6;
   color: var(--color-heading);
   font-weight: 350;
-  margin: 0;
-  padding-left: 1rem;
+  margin: 0 0 1.5rem 0;
+  padding-left: 1.5rem;
 }
 
 .quote-author {
-  font-size: 0.95rem;
+  font-size: clamp(0.8rem, 2vw, 0.95rem);
   color: var(--color-text);
   opacity: 0.8;
-  margin: 1rem 0 0 1rem;
+  margin: 0 0 0 1.5rem;
   font-style: italic;
-}
-
-@media (max-width: 1200px) {
-  .about {
-    padding: 0 2rem;
-  }
-
-  .purpose h1 {
-    font-size: 2.2rem;
-  }
-
-  .hero h1 {
-    font-size: 1.25rem;
-  }
-
-  .etymology {
-    padding: 2.5rem;
-  }
 }
 
 @media (max-width: 768px) {
   .about {
-    padding: 0 1.5rem;
+    padding: 3vh 1.5rem 5vh;
   }
 
   .purpose {
-    margin-bottom: 3rem;
-  }
-
-  .purpose h1 {
-    font-size: 1.8rem;
-  }
-
-  .purpose-accent {
-    width: 40px;
+    margin-bottom: 4vh;
   }
 
   .hero {
-    margin-bottom: 3rem;
-  }
-
-  .hero h1 {
-    font-size: 1.1rem;
+    margin-bottom: 4vh;
   }
 
   .etymology {
-    padding: 1.5rem;
-  }
-
-  .etymology h2 {
-    font-size: 1.3rem;
-    margin-bottom: 2rem;
+    margin-bottom: 4vh;
   }
 
   .etymology-grid {
@@ -332,26 +302,30 @@
     gap: 2rem;
   }
 
-  .word h3 {
-    font-size: 1.2rem;
+  .quotes {
+    gap: 3vh;
+  }
+}
+
+@media (max-width: 480px) {
+  .about {
+    padding: 2vh 1rem 4vh;
   }
 
-  .meaning {
-    font-size: 1rem;
-    padding-top: 1.5rem;
+  .purpose {
+    margin-bottom: 3vh;
+  }
+
+  .hero {
+    margin-bottom: 3vh;
+  }
+
+  .etymology {
+    margin-bottom: 3vh;
   }
 
   .quotes {
-    margin-top: 3rem;
-    gap: 2rem;
-  }
-
-  .quote {
-    padding: 2rem;
-  }
-
-  .quote-text {
-    font-size: 1.1rem;
+    gap: 2vh;
   }
 }
 </style>

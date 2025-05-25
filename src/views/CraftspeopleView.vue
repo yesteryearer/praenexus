@@ -192,7 +192,7 @@ const newCraftsperson = ref({
   surname: '',
   email: '',
   title: '',
-  status: 'available' as const,
+  status: 'available' as 'available' | 'assigned' | 'open' | 'leave',
   skills: [] as string[],
   performance_score: 0,
   active: true,
