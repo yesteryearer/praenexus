@@ -37,6 +37,11 @@ const router = createRouter({
       name: 'clients',
       component: () => import('../views/ClientsView.vue'),
     },
+    {
+      path: '/support',
+      name: 'support',
+      component: () => import('../views/SupportView.vue'),
+    },
   ],
 })
 

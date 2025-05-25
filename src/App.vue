@@ -13,6 +13,11 @@ import HelloWorld from './components/FrontPage.vue'
       <nav>
         <RouterLink to="/">Home</RouterLink>
         <RouterLink to="/about">About</RouterLink>
+        <RouterLink to="/craftspeople">Craftspeople</RouterLink>
+        <RouterLink to="/teams">Teams</RouterLink>
+        <RouterLink to="/clients">Clients</RouterLink>
+        <RouterLink to="/projects">Projects</RouterLink>
+        <RouterLink to="/support">Support</RouterLink>
       </nav>
     </div>
   </header>
@@ -77,7 +82,6 @@ nav a:first-of-type {
     text-align: left;
     margin-left: -1rem;
     font-size: 1rem;
-
     padding: 1rem 0;
     margin-top: 1rem;
   }
