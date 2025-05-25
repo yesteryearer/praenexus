@@ -1,6 +1,6 @@
 <template>
   <div class="projects">
-    <h1>Projects</h1>
+    <TitleBar title="Projects" subtitle="pragma" />
     <div class="actions">
       <button @click="showAddModal = true" class="add-button">Add Project</button>
     </div>
@@ -39,23 +39,23 @@
         <form @submit.prevent="addProject">
           <div class="form-group">
             <label for="name">Project Name</label>
-            <input type="text" id="name" v-model="newProject.name" required>
+            <input type="text" id="name" v-model="newProject.name" required />
           </div>
           <div class="form-group">
             <label for="client">Client</label>
-            <input type="text" id="client" v-model="newProject.client" required>
+            <input type="text" id="client" v-model="newProject.client" required />
           </div>
           <div class="form-group">
             <label for="team">Team</label>
-            <input type="text" id="team" v-model="newProject.team" required>
+            <input type="text" id="team" v-model="newProject.team" required />
           </div>
           <div class="form-group">
             <label for="startDate">Start Date</label>
-            <input type="date" id="startDate" v-model="newProject.startDate" required>
+            <input type="date" id="startDate" v-model="newProject.startDate" required />
           </div>
           <div class="form-group">
             <label for="endDate">End Date</label>
-            <input type="date" id="endDate" v-model="newProject.endDate" required>
+            <input type="date" id="endDate" v-model="newProject.endDate" required />
           </div>
           <div class="form-group">
             <label for="status">Status</label>
@@ -68,7 +68,9 @@
           </div>
           <div class="modal-actions">
             <button type="submit" class="submit-button">Add</button>
-            <button type="button" @click="showAddModal = false" class="cancel-button">Cancel</button>
+            <button type="button" @click="showAddModal = false" class="cancel-button">
+              Cancel
+            </button>
           </div>
         </form>
       </div>
@@ -78,6 +80,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import TitleBar from '@/components/TitleBar.vue'
 
 interface Project {
   id: number
@@ -97,13 +100,13 @@ const newProject = ref({
   team: '',
   startDate: '',
   endDate: '',
-  status: 'Planning'
+  status: 'Planning',
 })
 
 const addProject = () => {
   const project: Project = {
     id: Date.now(),
-    ...newProject.value
+    ...newProject.value,
   }
   projects.value.push(project)
   showAddModal.value = false
@@ -113,7 +116,7 @@ const addProject = () => {
     team: '',
     startDate: '',
     endDate: '',
-    status: 'Planning'
+    status: 'Planning',
   }
 }
 
@@ -122,7 +125,7 @@ const editProject = (project: Project) => {
 }
 
 const removeProject = (id: number) => {
-  projects.value = projects.value.filter(p => p.id !== id)
+  projects.value = projects.value.filter((p) => p.id !== id)
 }
 </script>
 
@@ -162,7 +165,8 @@ table {
   border-collapse: collapse;
 }
 
-th, td {
+th,
+td {
   padding: 1rem;
   text-align: left;
   border-bottom: 1px solid var(--color-border);
@@ -174,7 +178,8 @@ th {
   color: var(--color-heading);
 }
 
-.edit-button, .delete-button {
+.edit-button,
+.delete-button {
   padding: 0.25rem 0.5rem;
   border: none;
   border-radius: 4px;
@@ -281,4 +286,4 @@ th {
 .cancel-button:hover {
   background-color: var(--color-border);
 }
-</style> 
+</style>

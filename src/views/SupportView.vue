@@ -1,14 +1,19 @@
 <template>
   <div class="support">
-    <h1>Support <span class="combined-word"><span class="blue">Prae</span><span class="orange">Nexus</span></span></h1>
+    <TitleBar title="Support" subtitle="opheleia" />
     <div class="content">
-      <p>Help us evolve this metatool into something extraordinary. Share your insights at <a href="mailto:rocco@praelexis.com">rocco@praelexis.com</a>, or fuel our mission with a coffee contribution.</p>
+      <p>
+        Help us evolve this metatool into something extraordinary. Share your insights at
+        <a href="mailto:rocco@praelexis.com">rocco@praelexis.com</a>, or fuel our mission with a
+        coffee contribution.
+      </p>
       <img src="@/assets/snufkin-chillin.jpg" alt="Snufkin chilling" class="snufkin-image" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import TitleBar from '@/components/TitleBar.vue'
 </script>
 
 <style scoped>
@@ -41,4 +46,4 @@ a:hover {
   margin-left: auto;
   margin-right: auto;
 }
-</style> 
+</style>

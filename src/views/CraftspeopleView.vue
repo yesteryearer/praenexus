@@ -1,10 +1,6 @@
 <template>
   <div class="craftspeople">
-    <div class="header">
-      <h1>Craftspeople</h1>
-      <div class="header-accent"></div>
-      <p class="header-subtitle">The skilled demos of our polis</p>
-    </div>
+    <TitleBar title="Craftspeople" subtitle="demopolis" />
 
     <div class="actions">
       <button @click="showAddModal = true" class="add-button">
@@ -158,6 +154,7 @@ import { ref, onMounted } from 'vue'
 import type { Craftsperson } from '@/types/craftsperson'
 import { CraftspersonService } from '@/services/CraftspersonService'
 import { DatabaseApi } from '@/integration/api/DatabaseApi'
+import TitleBar from '@/components/TitleBar.vue'
 
 const api = new DatabaseApi(import.meta.env.VITE_API_URL || 'http://localhost:3001')
 const craftspersonService = new CraftspersonService(api)
@@ -223,9 +220,9 @@ const addCraftsperson = async () => {
   }
 }
 
-// const editCraftsperson = async (_craftsperson: Craftsperson) => {
-//   // TODO: Implement edit functionality
-// }
+const editCraftsperson = async (_craftsperson: Craftsperson) => {
+  // TODO: Implement edit functionality
+}
 
 const removeCraftsperson = async (id: string) => {
   try {
@@ -286,12 +283,15 @@ const closeModal = () => {
   opacity: 0.4;
 }
 
-.header-subtitle {
-  font-size: 0.875rem;
+.ethos {
+  font-size: clamp(0.875rem, 2vw, 1rem);
   color: var(--color-text);
   opacity: 0.6;
-  font-style: italic;
-  margin-top: 0.5rem;
+  text-align: center;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin: 0;
+  font-weight: 400;
 }
 
 .actions {

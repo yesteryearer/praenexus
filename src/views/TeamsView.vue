@@ -1,6 +1,6 @@
 <template>
   <div class="teams">
-    <h1>Teams</h1>
+    <TitleBar title="Teams" subtitle="synergoi" />
     <div class="actions">
       <button @click="showAddModal = true" class="add-button">Add Team</button>
     </div>
@@ -37,11 +37,11 @@
         <form @submit.prevent="addTeam">
           <div class="form-group">
             <label for="name">Team Name</label>
-            <input type="text" id="name" v-model="newTeam.name" required>
+            <input type="text" id="name" v-model="newTeam.name" required />
           </div>
           <div class="form-group">
             <label for="leader">Team Leader</label>
-            <input type="text" id="leader" v-model="newTeam.leader" required>
+            <input type="text" id="leader" v-model="newTeam.leader" required />
           </div>
           <div class="form-group">
             <label for="status">Status</label>
@@ -52,7 +52,9 @@
           </div>
           <div class="modal-actions">
             <button type="submit" class="submit-button">Add</button>
-            <button type="button" @click="showAddModal = false" class="cancel-button">Cancel</button>
+            <button type="button" @click="showAddModal = false" class="cancel-button">
+              Cancel
+            </button>
           </div>
         </form>
       </div>
@@ -62,6 +64,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import TitleBar from '@/components/TitleBar.vue'
 
 interface Team {
   id: number
@@ -79,13 +82,13 @@ const newTeam = ref({
   leader: '',
   members: [],
   projects: [],
-  status: 'Active'
+  status: 'Active',
 })
 
 const addTeam = () => {
   const team: Team = {
     id: Date.now(),
-    ...newTeam.value
+    ...newTeam.value,
   }
   teams.value.push(team)
   showAddModal.value = false
@@ -94,7 +97,7 @@ const addTeam = () => {
     leader: '',
     members: [],
     projects: [],
-    status: 'Active'
+    status: 'Active',
   }
 }
 
@@ -103,7 +106,7 @@ const editTeam = (team: Team) => {
 }
 
 const removeTeam = (id: number) => {
-  teams.value = teams.value.filter(t => t.id !== id)
+  teams.value = teams.value.filter((t) => t.id !== id)
 }
 </script>
 
@@ -143,7 +146,8 @@ table {
   border-collapse: collapse;
 }
 
-th, td {
+th,
+td {
   padding: 1rem;
   text-align: left;
   border-bottom: 1px solid var(--color-border);
@@ -155,7 +159,8 @@ th {
   color: var(--color-heading);
 }
 
-.edit-button, .delete-button {
+.edit-button,
+.delete-button {
   padding: 0.25rem 0.5rem;
   border: none;
   border-radius: 4px;
@@ -262,4 +267,4 @@ th {
 .cancel-button:hover {
   background-color: var(--color-border);
 }
-</style> 
+</style>
