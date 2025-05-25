@@ -41,7 +41,7 @@ import HelloWorld from './components/FrontPage.vue'
 header {
   line-height: 1.5;
   height: 100vh;
-  width: 20%;
+  width: 280px;
   padding: 2rem;
   border-right: 1px solid var(--color-border);
   position: fixed;
@@ -50,15 +50,22 @@ header {
   display: flex;
   flex-direction: column;
   background: var(--color-background);
+  z-index: 10;
 }
 
 .main-content {
-  width: 80%;
-  padding: 2rem 4rem;
-  margin-left: 20%;
+  width: calc(100% - clamp(180px, 20vw, 280px));
+  padding: 2rem;
+  margin-left: clamp(180px, 20vw, 280px);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  align-items: center;
+}
+
+.main-content > * {
+  width: 100%;
+  max-width: 900px;
 }
 
 .logo {
@@ -135,7 +142,7 @@ nav a.router-link-exact-active {
 
 @media (max-width: 1600px) {
   .main-content {
-    padding: 2rem 3rem;
+    padding: 2rem;
   }
 }
 

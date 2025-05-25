@@ -1,18 +1,44 @@
 # Praenexus
 An operating based system for tracking, managing, and orchestrating the internal workings of Praelexis.
 
-# Local Development
+## Docker Setup & Development
 
-To get this running:
+### Prerequisites
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running
+- Ensure Docker Desktop is started before running any docker commands
 
-1. Save the following files in your project root:
-   - `docker-compose.yaml`
-   - `Dockerfile` 
-   - `.dockerignore`
+### Running the Application
 
-2. Run:
+1. **Start Docker Desktop** - Make sure Docker is running (check for Docker icon in system tray/menu bar)
+
+2. **Build and start all services**:
+   ```bash
+   docker compose up --build
    ```
-   docker-compose up -d
+
+3. **Run in background** (detached mode):
+   ```bash
+   docker compose up --build -d
    ```
 
-That's it! Your Vue app will be accessible at http://localhost:3000 and your database will be ready to connect to.
+4. **Stop all services**:
+   ```bash
+   docker compose down
+   ```
+
+### Troubleshooting
+
+**"Cannot connect to the Docker daemon" error:**
+- Ensure Docker Desktop is running
+- Wait for Docker to fully initialize (Docker icon should be steady, not blinking)
+- Try restarting Docker Desktop if issues persist
+
+**"Version attribute is obsolete" warning:**
+- This warning can be safely ignored, or remove the `version:` line from `docker-compose.yaml`
+
+### Services
+- **Frontend**: [http://localhost:3000](http://localhost:3000)
+- **Backend**: [http://localhost:8000](http://localhost:8000) 
+- **Database**: PostgreSQL on port 5432
+
+### Development Commands

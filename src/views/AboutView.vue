@@ -42,25 +42,32 @@
   padding: 0 2rem;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  max-width: 700px;
 }
 
 .hero {
-  margin-bottom: 4rem;
+  margin-bottom: 3rem;
+  width: 100%;
 }
 
 .hero h1 {
-  font-size: 2.2rem;
-  line-height: 1.3;
-  font-weight: 500;
+  font-size: 1.5rem;
+  line-height: 1.7;
+  font-weight: 400;
   color: var(--color-heading);
-  max-width: 1200px;
+  max-width: 650px;
+  margin: 0 auto;
+  text-align: left;
 }
 
 .etymology {
   background: var(--color-background-soft);
   border-radius: 16px;
-  padding: 3rem;
+  padding: 2.5rem;
   margin-bottom: 2rem;
+  width: 100%;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
 }
 
 .etymology h2 {

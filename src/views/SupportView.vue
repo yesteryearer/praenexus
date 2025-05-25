@@ -3,6 +3,7 @@
     <h1>Support Praenexus</h1>
     <div class="content">
       <p>Help us evolve PraeNexus into something extraordinary. Share your insights at <a href="mailto:rocco@praelexis.com">rocco@praelexis.com</a>, or fuel our mission with a coffee contribution.</p>
+      <img src="@/assets/snufkin-chillin.jpg" alt="Snufkin chilling" class="snufkin-image" />
     </div>
   </div>
 </template>
@@ -29,5 +30,15 @@ a {
 
 a:hover {
   text-decoration: underline;
+}
+
+.snufkin-image {
+  width: 100%;
+  max-width: 500px;
+  margin-top: 2rem;
+  border-radius: 8px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
 }
 </style> 
