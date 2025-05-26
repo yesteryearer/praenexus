@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS metadata CASCADE;
 DROP TABLE IF EXISTS projects CASCADE;
 DROP TABLE IF EXISTS employees CASCADE;
 DROP TABLE IF EXISTS teams CASCADE;
+DROP TABLE IF EXISTS clients CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 
 CREATE TABLE users (
@@ -22,6 +23,21 @@ CREATE TABLE users (
     login_count INTEGER DEFAULT 0,
     failed_login_attempts INTEGER DEFAULT 0,
     password_changed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE clients (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255),
+    phone VARCHAR(50),
+    address TEXT,
+    contact_person VARCHAR(255),
+    industry VARCHAR(100),
+    status VARCHAR(50) DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'suspended')),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    total_projects_count INTEGER DEFAULT 0,
+    active_projects_count INTEGER DEFAULT 0
 );
 
 CREATE TABLE teams (
@@ -56,7 +72,7 @@ CREATE TABLE employees (
 
 CREATE TABLE projects (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    client VARCHAR(255) NOT NULL,
+    client_id UUID,
     team_id UUID,
     start_date DATE NOT NULL,
     end_date DATE,
@@ -81,9 +97,11 @@ CREATE TABLE metadata (
     number_of_projects INTEGER,
     unassigned_employees INTEGER,
     number_of_teams INTEGER,
+    number_of_clients INTEGER,
     active_projects_count INTEGER,
     completed_projects_month INTEGER,
     new_employees_month INTEGER,
+    new_clients_month INTEGER,
     avg_project_duration_days DECIMAL(10,2),
     total_revenue_month DECIMAL(12,2),
     utilization_rate DECIMAL(5,2),
@@ -116,11 +134,14 @@ CREATE TABLE project_employees (
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_users_role ON users(role);
 CREATE INDEX idx_users_status ON users(status);
+CREATE INDEX idx_clients_name ON clients(name);
+CREATE INDEX idx_clients_status ON clients(status);
+CREATE INDEX idx_clients_industry ON clients(industry);
 CREATE INDEX idx_employees_user_id ON employees(user_id);
 CREATE INDEX idx_employees_status ON employees(status);
 CREATE INDEX idx_employees_active ON employees(active);
 CREATE INDEX idx_projects_active ON projects(active);
-CREATE INDEX idx_projects_client ON projects(client);
+CREATE INDEX idx_projects_client_id ON projects(client_id);
 CREATE INDEX idx_projects_team ON projects(team_id);
 CREATE INDEX idx_projects_dates ON projects(start_date, end_date);
 CREATE INDEX idx_metadata_timestamp ON metadata(timestamp);
@@ -131,6 +152,14 @@ CREATE INDEX idx_team_members_employee_id ON team_members(employee_id);
 CREATE INDEX idx_project_employees_project_id ON project_employees(project_id);
 CREATE INDEX idx_project_employees_employee_id ON project_employees(employee_id);
 
+ALTER TABLE projects ADD CONSTRAINT fk_projects_client FOREIGN KEY (client_id) REFERENCES clients(id);
+ALTER TABLE projects ADD CONSTRAINT fk_projects_team FOREIGN KEY (team_id) REFERENCES teams(id);
+ALTER TABLE employees ADD CONSTRAINT fk_employees_user FOREIGN KEY (user_id) REFERENCES users(id);
+ALTER TABLE team_members ADD CONSTRAINT fk_team_members_team FOREIGN KEY (team_id) REFERENCES teams(id);
+ALTER TABLE team_members ADD CONSTRAINT fk_team_members_employee FOREIGN KEY (employee_id) REFERENCES employees(id);
+ALTER TABLE project_employees ADD CONSTRAINT fk_project_employees_project FOREIGN KEY (project_id) REFERENCES projects(id);
+ALTER TABLE project_employees ADD CONSTRAINT fk_project_employees_employee FOREIGN KEY (employee_id) REFERENCES employees(id);
+
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -140,6 +169,9 @@ END;
 $$ LANGUAGE 'plpgsql';
 
 CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_clients_updated_at BEFORE UPDATE ON clients
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 CREATE TRIGGER update_employees_updated_at BEFORE UPDATE ON employees
@@ -159,9 +191,11 @@ BEGIN
         number_of_projects,
         unassigned_employees,
         number_of_teams,
+        number_of_clients,
         active_projects_count,
         completed_projects_month,
         new_employees_month,
+        new_clients_month,
         avg_project_duration_days,
         utilization_rate,
         metadata_type
@@ -171,9 +205,11 @@ BEGIN
         (SELECT COUNT(*) FROM projects),
         (SELECT COUNT(*) FROM employees WHERE status = 'available' AND active = true),
         (SELECT COUNT(*) FROM teams),
+        (SELECT COUNT(*) FROM clients WHERE status = 'active'),
         (SELECT COUNT(*) FROM projects WHERE active = true),
         (SELECT COUNT(*) FROM projects WHERE completed_at >= CURRENT_DATE - INTERVAL '30 days'),
         (SELECT COUNT(*) FROM employees WHERE created_at >= CURRENT_DATE - INTERVAL '30 days'),
+        (SELECT COUNT(*) FROM clients WHERE created_at >= CURRENT_DATE - INTERVAL '30 days'),
         (SELECT AVG(EXTRACT(DAY FROM (COALESCE(end_date, CURRENT_DATE) - start_date))) FROM projects),
         CASE 
             WHEN (SELECT COUNT(*) FROM employees WHERE active = true) > 0 
@@ -193,10 +229,11 @@ SELECT
     e.current_project_count,
     COALESCE(SUM(pe.allocation_percentage), 0) AS total_allocation,
     COUNT(DISTINCT pe.project_id) FILTER (WHERE pe.is_active = true) AS active_projects,
-    ARRAY_AGG(DISTINCT p.client) FILTER (WHERE pe.is_active = true) AS current_clients
+    ARRAY_AGG(DISTINCT c.name) FILTER (WHERE pe.is_active = true) AS current_clients
 FROM employees e
 LEFT JOIN project_employees pe ON e.id = pe.employee_id AND pe.is_active = true
 LEFT JOIN projects p ON pe.project_id = p.id AND p.active = true
+LEFT JOIN clients c ON p.client_id = c.id
 WHERE e.active = true
 GROUP BY e.id, e.name, e.surname, e.title, e.status, e.current_project_count;
 
@@ -204,7 +241,7 @@ CREATE OR REPLACE VIEW v_project_health AS
 SELECT 
     p.id,
     p.name,
-    p.client,
+    c.name AS client_name,
     t.name AS team_name,
     p.status,
     p.progress_percentage,
@@ -219,9 +256,10 @@ SELECT
         ELSE 0 
     END AS budget_utilization
 FROM projects p
+LEFT JOIN clients c ON p.client_id = c.id
 LEFT JOIN teams t ON p.team_id = t.id
 LEFT JOIN project_employees pe ON p.id = pe.project_id AND pe.is_active = true
-GROUP BY p.id, p.name, p.client, t.name, p.status, p.progress_percentage, 
+GROUP BY p.id, p.name, c.name, t.name, p.status, p.progress_percentage, 
          p.start_date, p.end_date, p.days_overdue, p.budget, p.actual_cost;
 
 CREATE OR REPLACE VIEW v_team_analytics AS
@@ -237,3 +275,19 @@ LEFT JOIN team_members tm ON t.id = tm.team_id
 LEFT JOIN employees e ON tm.employee_id = e.id
 LEFT JOIN projects p ON t.id = p.team_id
 GROUP BY t.id, t.name;
+
+CREATE OR REPLACE VIEW v_client_analytics AS
+SELECT 
+    c.id,
+    c.name,
+    c.industry,
+    c.status,
+    COUNT(DISTINCT p.id) AS total_projects,
+    COUNT(DISTINCT p.id) FILTER (WHERE p.active = true) AS active_projects,
+    COUNT(DISTINCT p.id) FILTER (WHERE p.status = 'completed') AS completed_projects,
+    COALESCE(SUM(p.budget), 0) AS total_budget,
+    COALESCE(SUM(p.actual_cost), 0) AS total_actual_cost,
+    COALESCE(AVG(p.progress_percentage), 0) AS avg_progress
+FROM clients c
+LEFT JOIN projects p ON c.id = p.client_id
+GROUP BY c.id, c.name, c.industry, c.status;

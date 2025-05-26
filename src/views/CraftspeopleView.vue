@@ -365,12 +365,15 @@ th {
 }
 
 .table-row {
-  transition: all 0.2s ease;
   border-bottom: 1px solid var(--color-border);
 }
 
 .table-row:hover {
   background: var(--color-background);
+}
+
+.table-row:hover .title-cell {
+  font-weight: 600;
 }
 
 td {
@@ -386,6 +389,7 @@ td {
 .title-cell {
   color: var(--color-text);
   opacity: 0.8;
+  transition: font-weight 0.2s ease;
 }
 
 .skills-container {

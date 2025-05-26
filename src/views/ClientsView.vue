@@ -14,22 +14,20 @@
           <thead>
             <tr>
               <th>Name</th>
-              <th>Industry</th>
-              <th>Projects</th>
-              <th>Status</th>
+              <th>Total Projects</th>
+              <th>Active Projects</th>
+              <th>Completed Projects</th>
+              <th>Total Revenue</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="client in clients" :key="client.id" class="table-row">
               <td class="name-cell">{{ client.name }}</td>
-              <td class="industry-cell">{{ client.industry }}</td>
-              <td class="projects-cell">{{ client.projects.length }}</td>
-              <td>
-                <span :class="['status-badge', client.status.toLowerCase()]">
-                  {{ client.status }}
-                </span>
-              </td>
+              <td class="number-cell">{{ client.total_projects }}</td>
+              <td class="number-cell">{{ client.active_projects }}</td>
+              <td class="number-cell">{{ client.completed_projects }}</td>
+              <td class="number-cell">${{ formatNumber(client.total_revenue) }}</td>
               <td class="actions-cell">
                 <button @click="editClient(client)" class="action-button edit">Edit</button>
                 <button @click="removeClient(client.id)" class="action-button delete">
@@ -49,7 +47,7 @@
     <div v-if="showAddModal" class="modal-overlay" @click="closeModal">
       <div class="modal" @click.stop>
         <div class="modal-header">
-          <h2>Add New Client</h2>
+          <h2>Create New Client</h2>
           <div class="modal-accent"></div>
         </div>
 
@@ -59,23 +57,9 @@
             <input type="text" id="name" v-model="newClient.name" required />
           </div>
 
-          <div class="form-group">
-            <label for="industry">Industry</label>
-            <input type="text" id="industry" v-model="newClient.industry" required />
-          </div>
-
-          <div class="form-group">
-            <label for="status">Status</label>
-            <select id="status" v-model="newClient.status" required>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-              <option value="Prospect">Prospect</option>
-            </select>
-          </div>
-
           <div class="modal-actions">
             <button type="button" @click="closeModal" class="cancel-button">Cancel</button>
-            <button type="submit" class="submit-button" :disabled="loading">Add Client</button>
+            <button type="submit" class="submit-button" :disabled="loading">Create Client</button>
           </div>
         </form>
       </div>
@@ -84,35 +68,59 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import type { Client } from '@/types/client'
+import { ClientService } from '@/services/ClientService'
+import { DatabaseApi } from '@/integration/api/DatabaseApi'
 import TitleBar from '@/components/TitleBar.vue'
 
-interface Client {
-  id: string
-  name: string
-  industry: string
-  status: string
-  projects: string[]
-}
-
+const api = new DatabaseApi(import.meta.env.VITE_API_URL || 'http://localhost:3001')
+const clientService = new ClientService(api)
 const clients = ref<Client[]>([])
 const showAddModal = ref(false)
-const loading = ref(false)
+const loading = ref(true)
 
-const newClient = ref({
+const newClient = ref<
+  Omit<
+    Client,
+    | 'id'
+    | 'created_at'
+    | 'updated_at'
+    | 'total_projects'
+    | 'active_projects'
+    | 'completed_projects'
+    | 'total_revenue'
+  >
+>({
   name: '',
-  industry: '',
-  status: 'Active',
-  projects: [],
 })
+
+const loadClients = async () => {
+  try {
+    loading.value = true
+    clients.value = await clientService.getAllClients()
+  } catch (error) {
+    console.error('Failed to load clients:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  loadClients()
+})
+
+const formatNumber = (num: number) => {
+  return new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(num)
+}
 
 const addClient = async () => {
   try {
     loading.value = true
-    const client: Client = {
-      id: Date.now().toString(),
-      ...newClient.value,
-    }
+    const client = await clientService.addClient(newClient.value)
     clients.value.push(client)
     closeModal()
   } catch (error) {
@@ -122,13 +130,14 @@ const addClient = async () => {
   }
 }
 
-const editClient = (client: Client) => {
+const editClient = async (_client: Client) => {
   // TODO: Implement edit functionality
 }
 
 const removeClient = async (id: string) => {
   try {
     loading.value = true
+    await clientService.deleteClient(id)
     clients.value = clients.value.filter((c) => c.id !== id)
   } catch (error) {
     console.error('Failed to remove client:', error)
@@ -141,9 +150,6 @@ const closeModal = () => {
   showAddModal.value = false
   newClient.value = {
     name: '',
-    industry: '',
-    status: 'Active',
-    projects: [],
   }
 }
 </script>
@@ -180,7 +186,7 @@ const closeModal = () => {
 
 .list-container {
   background: var(--color-background-soft);
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
   border: 1px solid var(--color-border);
 }
@@ -227,7 +233,6 @@ th {
 }
 
 .table-row {
-  transition: all 0.2s ease;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -245,37 +250,11 @@ td {
   color: var(--color-heading);
 }
 
-.industry-cell {
+.number-cell {
   color: var(--color-text);
   opacity: 0.8;
-}
-
-.projects-cell {
-  text-align: center;
-  color: var(--color-text);
-  opacity: 0.8;
-}
-
-.status-badge {
-  padding: 0.25rem 0.5rem;
-  border-radius: 2px;
-  font-size: 0.75rem;
-  font-weight: 400;
-}
-
-.status-badge.active {
-  background: rgba(34, 197, 94, 0.1);
-  color: rgb(34, 197, 94);
-}
-
-.status-badge.inactive {
-  background: rgba(156, 163, 175, 0.1);
-  color: rgb(156, 163, 175);
-}
-
-.status-badge.prospect {
-  background: rgba(245, 158, 11, 0.1);
-  color: rgb(245, 158, 11);
+  font-family: monospace;
+  text-align: right;
 }
 
 .actions-cell {
@@ -326,9 +305,9 @@ td {
 
 .modal {
   background: var(--color-background);
-  border-radius: 12px;
+  border-radius: 8px;
   width: 100%;
-  max-width: 500px;
+  max-width: 600px;
   max-height: 90vh;
   overflow-y: auto;
   border: 1px solid var(--color-border);
@@ -370,8 +349,7 @@ td {
   font-size: 0.875rem;
 }
 
-.form-group input,
-.form-group select {
+.form-group input {
   width: 100%;
   padding: 0.5rem;
   border: 1px solid var(--color-border);
@@ -382,8 +360,7 @@ td {
   font-size: 0.875rem;
 }
 
-.form-group input:focus,
-.form-group select:focus {
+.form-group input:focus {
   border-color: var(--color-text);
   outline: none;
 }
@@ -431,17 +408,16 @@ td {
 
 @media (max-width: 768px) {
   .clients {
-    padding: 1.5rem;
+    padding: 1rem;
+  }
+
+  .modal {
+    margin: 1rem;
+    max-width: none;
   }
 
   .actions-cell {
     flex-direction: column;
-  }
-}
-
-@media (max-width: 480px) {
-  .clients {
-    padding: 1rem;
   }
 }
 </style>
