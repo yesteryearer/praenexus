@@ -65,9 +65,9 @@
                   <div class="progress-bar">
                     <div
                       class="progress-fill"
-                      :style="{ width: `${project.progress_percentage}%` }"
+                      :style="{ width: `${calculateCompletionPercentage(project)}%` }"
                     ></div>
-                    <span class="progress-text">{{ project.progress_percentage }}%</span>
+                    <span class="progress-text">{{ calculateCompletionPercentage(project) }}%</span>
                   </div>
                 </td>
                 <td>
@@ -282,6 +282,35 @@ const formatDate = (dateString?: string) => {
     day: 'numeric',
     year: 'numeric',
   })
+}
+
+const calculateCompletionPercentage = (project: Project) => {
+  if (!project.start_date || !project.end_date) {
+    return 0
+  }
+
+  const startDate = new Date(project.start_date)
+  const endDate = new Date(project.end_date)
+  const currentDate = new Date()
+
+  // If project hasn't started yet
+  if (currentDate < startDate) {
+    return 0
+  }
+
+  // If project is completed or past end date
+  if (currentDate >= endDate || project.status === 'completed') {
+    return 100
+  }
+
+  // Calculate percentage based on time elapsed
+  const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24))
+  const elapsedDays = Math.ceil((currentDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24))
+
+  const percentage = Math.round((elapsedDays / totalDays) * 100)
+
+  // Ensure percentage is between 0 and 100
+  return Math.max(0, Math.min(100, percentage))
 }
 
 const addProject = async () => {

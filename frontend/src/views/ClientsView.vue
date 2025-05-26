@@ -1,6 +1,6 @@
 <template>
   <div class="page-container">
-    <TitleBar title="Clients" subtitle="patrons" />
+    <TitleBar title="Clients" subtitle="Koinōnía" />
 
     <div class="card">
       <div class="actions">

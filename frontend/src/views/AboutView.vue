@@ -143,7 +143,7 @@
       </div>
       <div class="quote card">
         <div class="quote-mark">"</div>
-        <p class="quote-text">Growth is the only evidence of life</p>
+        <p class="quote-text">Growth is the only evidence of life.</p>
         <p class="quote-author">― John Henry Newman</p>
       </div>
     </div>
@@ -159,12 +159,12 @@ import TitleBar from '@/components/TitleBar.vue'
   width: 100%;
   min-height: 100vh;
   margin: 0 auto;
-  padding: var(--spacing-lg);
+  padding: var(--spacing-lg) var(--spacing-lg) 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   box-sizing: border-box;
-  background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
+  background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft) 70%, var(--color-background-soft));
   gap: clamp(var(--spacing-lg), 4vh, var(--spacing-xl));
 }
 
@@ -395,6 +395,7 @@ import TitleBar from '@/components/TitleBar.vue'
   display: flex;
   flex-direction: column;
   gap: var(--spacing-lg);
+  padding-bottom: var(--spacing-lg);
 }
 
 .quote {
@@ -475,7 +476,7 @@ import TitleBar from '@/components/TitleBar.vue'
 
 @media (max-width: 768px) {
   .about {
-    padding: var(--spacing-md);
+    padding: var(--spacing-md) var(--spacing-md) 0;
     gap: var(--spacing-lg);
   }
 
@@ -519,6 +520,7 @@ import TitleBar from '@/components/TitleBar.vue'
 
   .quotes {
     gap: var(--spacing-md);
+    padding-bottom: var(--spacing-md);
   }
 
   .quote {

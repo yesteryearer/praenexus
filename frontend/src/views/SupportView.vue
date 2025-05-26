@@ -7,8 +7,8 @@
         <a href="mailto:rocco@praelexis.com" class="link">rocco@praelexis.com</a>, or fuel our
         mission with a
         <a href="https://buymeacoffee.com/roccozie" target="_blank" class="link"
-          >coffee contribution</a
-        >.
+          >☕ coffee contribution</a
+          >.
       </p>
       <div class="divider"></div>
       <img src="@/assets/snufkin-chillin.jpg" alt="Snufkin chilling" class="snufkin-image" />
