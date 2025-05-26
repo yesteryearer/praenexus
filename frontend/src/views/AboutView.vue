@@ -79,15 +79,16 @@
       </div>
 
       <div class="values-container">
-        <div class="value-card card">
-          <img
-            src="@/assets/collaborative-learning.gif"
-            alt="Collaborative Learning"
-            class="value-gif"
-          />
+        <div class="value-item">
+          <div class="value-icon">
+            <img
+              src="@/assets/collaborative-learning.gif"
+              alt="Collaborative Learning"
+              class="value-gif"
+            />
+          </div>
           <div class="value-content">
             <h3>Collaborative Learning</h3>
-            <div class="divider"></div>
             <p>
               We listen first. Learn together. Every voice teaches, every challenge opens new paths
               forward.
@@ -95,15 +96,16 @@
           </div>
         </div>
 
-        <div class="value-card card">
-          <img
-            src="@/assets/createive-craftmanship.gif"
-            alt="Creative Craftsmanship"
-            class="value-gif"
-          />
+        <div class="value-item">
+          <div class="value-icon">
+            <img
+              src="@/assets/createive-craftmanship.gif"
+              alt="Creative Craftsmanship"
+              class="value-gif"
+            />
+          </div>
           <div class="value-content">
             <h3>Creative Craftsmanship</h3>
-            <div class="divider"></div>
             <p>
               What we build matters. We choose quality over speed, thoughtfulness over ease. Each
               detail serves a purpose.
@@ -111,15 +113,16 @@
           </div>
         </div>
 
-        <div class="value-card card">
-          <img
-            src="@/assets/distributed-leadership.gif"
-            alt="Trustworthy Leadership"
-            class="value-gif"
-          />
+        <div class="value-item">
+          <div class="value-icon">
+            <img
+              src="@/assets/distributed-leadership.gif"
+              alt="Trustworthy Leadership"
+              class="value-gif"
+            />
+          </div>
           <div class="value-content">
             <h3>Distributed Leadership</h3>
-            <div class="divider"></div>
             <p>
               Trust is earned through honesty. We speak truth, act with intention, and stand behind
               our work.
@@ -131,14 +134,16 @@
 
     <div class="quotes">
       <div class="quote card">
+        <div class="quote-mark">"</div>
         <p class="quote-text">
-          "Know all the theories, master all the techniques, but as you touch a human soul be just
-          another human soul."
+          Know all the theories, master all the techniques, but as you touch a human soul be just
+          another human soul.
         </p>
         <p class="quote-author">― C.G. Jung</p>
       </div>
       <div class="quote card">
-        <p class="quote-text">"Growth is the only evidence of life"</p>
+        <div class="quote-mark">"</div>
+        <p class="quote-text">Growth is the only evidence of life</p>
         <p class="quote-author">― John Henry Newman</p>
       </div>
     </div>
@@ -154,17 +159,17 @@ import TitleBar from '@/components/TitleBar.vue'
   width: 100%;
   min-height: 100vh;
   margin: 0 auto;
-  padding: var(--spacing-xxl) var(--spacing-lg) var(--spacing-xxl);
+  padding: var(--spacing-lg);
   display: flex;
   flex-direction: column;
   align-items: center;
   max-width: 800px;
   box-sizing: border-box;
   background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
+  gap: clamp(var(--spacing-lg), 4vh, var(--spacing-xl));
 }
 
 .hero {
-  margin-bottom: var(--spacing-xxl);
   width: 100%;
   opacity: 0;
   animation: fadeIn var(--transition-base) forwards;
@@ -182,7 +187,6 @@ import TitleBar from '@/components/TitleBar.vue'
 }
 
 .etymology {
-  margin-bottom: var(--spacing-xxl);
   width: 100%;
   opacity: 0;
   animation: fadeIn var(--transition-base) 0.3s forwards;
@@ -191,7 +195,7 @@ import TitleBar from '@/components/TitleBar.vue'
 .etymology h2 {
   font-size: var(--text-xl);
   font-weight: 400;
-  margin-bottom: var(--spacing-xl);
+  margin-bottom: var(--spacing-lg);
   color: var(--color-heading);
   letter-spacing: -0.02em;
 }
@@ -199,12 +203,12 @@ import TitleBar from '@/components/TitleBar.vue'
 .etymology-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: var(--spacing-xl);
-  margin-bottom: var(--spacing-lg);
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-md);
 }
 
 .etymology-card {
-  padding: var(--spacing-lg);
+  padding: var(--spacing-md);
   transition: transform var(--transition-base);
 }
 
@@ -280,7 +284,6 @@ import TitleBar from '@/components/TitleBar.vue'
 
 .values {
   width: 100%;
-  margin-bottom: var(--spacing-xxl);
   opacity: 0;
   animation: fadeIn var(--transition-base) 0.4s forwards;
 }
@@ -289,7 +292,7 @@ import TitleBar from '@/components/TitleBar.vue'
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: var(--spacing-xxl);
+  margin-bottom: var(--spacing-2xl);
 }
 
 .values-header h2 {
@@ -297,47 +300,79 @@ import TitleBar from '@/components/TitleBar.vue'
   font-weight: 300;
   color: var(--color-heading);
   letter-spacing: 0.1em;
-  margin: 0 0 var(--spacing-lg) 0;
+  margin: 0 0 var(--spacing-md) 0;
   text-transform: uppercase;
 }
 
 .values-container {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: var(--spacing-2xl);
   align-items: center;
+  max-width: 600px;
+  margin: 0 auto;
 }
 
-.value-card {
+.value-item {
   display: flex;
   align-items: flex-start;
   gap: var(--spacing-xl);
+  width: 100%;
   padding: var(--spacing-lg) 0;
   position: relative;
-  transition: all var(--transition-base);
-  max-width: 600px;
+  transition: all var(--transition-smooth);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.value-card:hover {
-  transform: translateX(var(--spacing-md));
+.value-item:last-child {
+  border-bottom: none;
+}
+
+.value-item:hover {
+  transform: translateY(-2px);
+}
+
+.value-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--color-background-soft);
+  transition: all var(--transition-smooth);
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.value-icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-blue), var(--color-orange));
+  opacity: 0;
+  transition: opacity var(--transition-smooth);
+}
+
+.value-item:hover .value-icon::before {
+  opacity: 0.1;
 }
 
 .value-gif {
-  width: 64px;
-  height: 64px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
-  border-radius: var(--radius-lg);
-  margin-right: var(--spacing-lg);
-  margin-left: var(--spacing-sm);
-  align-self: flex-start;
-  transition: all var(--transition-base);
-  background: transparent;
-  box-shadow: none;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-smooth);
   filter: hue-rotate(200deg) saturate(0.7) brightness(0.55);
+  position: relative;
+  z-index: 1;
 }
 
-.value-card:hover .value-gif {
-  transform: scale(1.04);
+.value-item:hover .value-gif {
+  transform: scale(1.1);
   filter: hue-rotate(30deg) saturate(1.3) brightness(1.1);
 }
 
@@ -345,7 +380,8 @@ import TitleBar from '@/components/TitleBar.vue'
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
+  gap: var(--spacing-md);
+  padding-top: var(--spacing-sm);
 }
 
 .value-content h3 {
@@ -355,6 +391,11 @@ import TitleBar from '@/components/TitleBar.vue'
   color: var(--color-heading);
   letter-spacing: -0.01em;
   line-height: 1.3;
+  transition: color var(--transition-smooth);
+}
+
+.value-item:hover .value-content h3 {
+  color: var(--color-blue);
 }
 
 .value-content p {
@@ -363,36 +404,51 @@ import TitleBar from '@/components/TitleBar.vue'
   margin: 0;
   color: var(--color-text);
   opacity: 0.8;
-  max-width: 400px;
+  font-weight: 300;
 }
 
 .quotes {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xl);
+  gap: var(--spacing-lg);
 }
 
 .quote {
   position: relative;
   opacity: 0;
   animation: fadeIn var(--transition-base) 0.6s forwards;
-  transition: transform var(--transition-base);
+  transition: all var(--transition-smooth);
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--color-background), var(--color-background-soft));
+  border: 1px solid var(--color-border);
 }
 
 .quote:hover {
   transform: translateY(-2px);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.08),
+    0 4px 16px rgba(0, 0, 0, 0.04);
+  border-color: var(--color-blue);
 }
 
-.quote::before {
-  content: '"';
+.quote-mark {
   position: absolute;
-  top: var(--spacing-lg);
-  left: var(--spacing-xl);
-  font-size: var(--text-4xl);
-  color: var(--color-text);
-  opacity: 0.08;
+  top: var(--spacing-md);
+  left: var(--spacing-lg);
+  font-size: 4rem;
+  color: var(--color-blue);
+  opacity: 0.15;
   font-family: serif;
+  line-height: 1;
+  transition: all var(--transition-smooth);
+  transform: rotate(-5deg);
+}
+
+.quote:hover .quote-mark {
+  opacity: 0.25;
+  transform: rotate(-5deg) scale(1.1);
+  color: var(--color-orange);
 }
 
 .quote-text {
@@ -400,16 +456,27 @@ import TitleBar from '@/components/TitleBar.vue'
   line-height: 1.7;
   color: var(--color-heading);
   font-weight: 300;
-  margin: 0 0 var(--spacing-lg) 0;
-  padding-left: var(--spacing-lg);
+  margin: 0 0 var(--spacing-md) 0;
+  padding: var(--spacing-xl) var(--spacing-xl) 0 var(--spacing-2xl);
+  position: relative;
+  z-index: 1;
+  letter-spacing: -0.01em;
 }
 
 .quote-author {
   font-size: var(--text-sm);
   color: var(--color-text);
   opacity: 0.7;
-  margin: 0 0 0 var(--spacing-lg);
+  margin: 0;
+  padding: 0 var(--spacing-xl) var(--spacing-xl) var(--spacing-2xl);
   font-style: italic;
+  position: relative;
+  z-index: 1;
+  transition: opacity var(--transition-smooth);
+}
+
+.quote:hover .quote-author {
+  opacity: 0.9;
 }
 
 @keyframes fadeIn {
@@ -425,55 +492,69 @@ import TitleBar from '@/components/TitleBar.vue'
 
 @media (max-width: 768px) {
   .about {
-    padding: var(--spacing-xl) var(--spacing-md) var(--spacing-xl);
-  }
-
-  .hero {
-    margin-bottom: var(--spacing-xl);
+    padding: var(--spacing-md);
+    gap: var(--spacing-lg);
   }
 
   .etymology {
-    margin-bottom: var(--spacing-xl);
-    padding: var(--spacing-lg);
+    padding: var(--spacing-md);
   }
 
   .etymology-grid {
-    gap: var(--spacing-lg);
-  }
-
-  .values {
-    margin-bottom: var(--spacing-xl);
+    gap: var(--spacing-md);
   }
 
   .values-header {
-    margin-bottom: var(--spacing-xl);
+    margin-bottom: var(--spacing-lg);
   }
 
-  .value-card {
+  .values-container {
+    gap: var(--spacing-lg);
+  }
+
+  .value-item {
     flex-direction: column;
     gap: var(--spacing-lg);
-    padding: var(--spacing-md) 0;
+    padding: var(--spacing-lg) 0;
     align-items: center;
     text-align: center;
   }
 
-  .value-card:hover {
-    transform: translateY(-0.5rem);
+  .value-item:hover {
+    transform: translateY(-4px);
+  }
+
+  .value-icon {
+    width: 64px;
+    height: 64px;
   }
 
   .value-gif {
-    width: 48px;
-    height: 48px;
-    margin: 0 0 var(--spacing-md) 0;
-    align-self: center;
+    width: 40px;
+    height: 40px;
   }
 
   .quotes {
-    gap: var(--spacing-lg);
+    gap: var(--spacing-md);
   }
 
   .quote {
-    padding: var(--spacing-lg);
+    padding: var(--spacing-md);
+  }
+
+  .quote-mark {
+    font-size: 3rem;
+    top: var(--spacing-sm);
+    left: var(--spacing-md);
+  }
+
+  .quote-text {
+    padding: var(--spacing-lg) var(--spacing-md) 0 var(--spacing-lg);
+    font-size: var(--text-base);
+  }
+
+  .quote-author {
+    padding: 0 var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
   }
 }
 </style>

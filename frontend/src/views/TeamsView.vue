@@ -62,9 +62,9 @@
                   <td class="projects-cell">{{ team.total_projects_count }}</td>
                   <td class="date-cell">{{ formatDate(team.created_at) }}</td>
                   <td class="actions-cell">
-                    <button @click="showTeamMembers(team)" class="btn">Members</button>
-                    <button @click="editTeam(team)" class="btn">Edit</button>
-                    <button @click="removeTeam(team.id)" class="btn">Remove</button>
+                    <button @click="showTeamMembers(team)" class="btn btn-secondary">Members</button>
+                    <button @click="editTeam(team)" class="btn btn-secondary">Edit</button>
+                    <button @click="removeTeam(team.id)" class="btn btn-danger">Remove</button>
                   </td>
                 </tr>
                 <tr v-if="expandedTeam === team.id" class="expanded-content">
@@ -96,82 +96,97 @@
     </div>
 
     <div v-if="showAddModal" class="modal-overlay" @click="closeModal">
-      <div class="modal card" @click.stop>
+      <div class="modal" @click.stop>
         <div class="modal-header">
-          <h2 class="heading-2">Create New Team</h2>
-          <div class="divider"></div>
+          <h2>Create New Team</h2>
+          <button @click="closeModal" class="close-btn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
 
-        <div class="modal-content">
+        <form @submit.prevent="addTeam" class="modal-body">
           <div class="form-group">
+            <label for="name">Team Name</label>
             <input
               type="text"
               id="name"
               v-model="newTeam.name"
-              placeholder="Enter team name..."
-              class="form-input"
               required
             />
           </div>
 
           <div class="modal-actions">
-            <button type="button" @click="closeModal" class="btn">Cancel</button>
+            <button type="button" @click="closeModal" class="btn btn-secondary">Cancel</button>
             <button
-              type="button"
-              @click="addTeam"
+              type="submit"
               class="btn btn-primary"
-              :disabled="!newTeam.name"
+              :disabled="!newTeam.name || loading"
             >
               Create Team
             </button>
           </div>
-        </div>
+        </form>
       </div>
     </div>
 
     <div v-if="showMembersModal" class="modal-overlay" @click="closeMembersModal">
-      <div class="modal card" @click.stop>
+      <div class="modal" @click.stop>
         <div class="modal-header">
-          <h2 class="heading-2">{{ selectedTeam?.name }}</h2>
-          <div class="divider"></div>
+          <h2>{{ selectedTeam?.name }}</h2>
+          <button @click="closeMembersModal" class="close-btn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
 
-        <div class="modal-content">
+        <div class="modal-body">
           <div class="members-list">
             <div v-for="member in teamMembers" :key="member.id" class="member-item">
               <div class="member-info">
                 <span class="member-name">{{ member.name }} {{ member.surname }}</span>
                 <span class="member-title">{{ member.title }}</span>
               </div>
-              <button @click="removeTeamMember(member.id)" class="btn">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18"></line>
-                  <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
+              <button @click="removeTeamMember(member.id)" class="btn btn-danger btn-sm">
+                Remove
               </button>
             </div>
           </div>
 
           <div class="add-member-section">
             <div class="form-group">
+              <label for="craftsperson">Add Team Member</label>
               <select
                 id="craftsperson"
                 v-model="selectedCraftsperson"
-                class="form-select"
                 @click="loadAvailableCraftspeople"
                 @focus="loadAvailableCraftspeople"
               >
-                <option value="">Add team member...</option>
+                <option value="">Select a craftsperson...</option>
                 <option
                   v-for="craftsperson in availableCraftspeople"
                   :key="craftsperson.id"
@@ -189,10 +204,10 @@
               Add Member
             </button>
           </div>
-        </div>
 
-        <div class="modal-actions">
-          <button @click="closeMembersModal" class="btn">Close</button>
+          <div class="modal-actions">
+            <button @click="closeMembersModal" class="btn btn-secondary">Close</button>
+          </div>
         </div>
       </div>
     </div>
@@ -381,17 +396,129 @@ const toggleTeamExpand = async (teamId: string) => {
 
 <style scoped>
 .page-container {
-  opacity: 0;
-  animation: fadeIn var(--transition-base) forwards;
+  padding: var(--spacing-lg);
+  min-height: 100vh;
+  background: transparent;
+}
+
+.card {
+  background: var(--color-background);
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+  padding: var(--spacing-xl);
 }
 
 .actions {
   margin-bottom: var(--spacing-xl);
 }
 
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: none;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-dark);
+}
+
+.btn-secondary {
+  background: var(--color-background-soft);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.btn-secondary:hover {
+  background: var(--color-background-mute);
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  color: white;
+}
+
+.btn-danger:hover {
+  background: var(--color-danger-dark);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: 0.75rem;
+}
+
+.list-container {
+  overflow: hidden;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
 .table-wrapper {
   width: 100%;
   overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  background: var(--color-background-mute);
+  padding: var(--spacing-lg);
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--spacing-lg);
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table tr:hover {
+  background: var(--color-background-soft);
+}
+
+.actions-cell {
+  display: flex;
+  gap: var(--spacing-sm);
 }
 
 .name-cell {
@@ -402,7 +529,7 @@ const toggleTeamExpand = async (teamId: string) => {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .expand-icon {
@@ -418,7 +545,7 @@ const toggleTeamExpand = async (teamId: string) => {
 }
 
 .team-members-preview {
-  padding: var(--spacing-md);
+  padding: var(--spacing-lg);
 }
 
 .members-grid {
@@ -429,45 +556,128 @@ const toggleTeamExpand = async (teamId: string) => {
 
 .member-preview {
   padding: var(--spacing-md);
+  background: var(--color-background);
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
 }
 
 .member-name {
   display: block;
-  font-weight: 400;
+  font-weight: 500;
   margin-bottom: var(--spacing-xs);
+  color: var(--color-text);
 }
 
 .member-title {
   display: block;
-  font-size: var(--font-size-sm);
-  color: var(--color-text);
-  opacity: 0.8;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
 }
 
 .no-members {
-  color: var(--color-text);
-  opacity: 0.6;
+  color: var(--color-text-secondary);
   text-align: center;
   padding: var(--spacing-xl);
 }
 
-.loading-container {
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 200px;
+  z-index: 1000;
+}
+
+.modal {
+  background: var(--color-background);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
 .modal-header {
-  margin-bottom: var(--spacing-xl);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-xl);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.modal-content {
-  margin-bottom: var(--spacing-xl);
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--spacing-sm);
+  color: var(--color-text-secondary);
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.close-btn:hover {
+  background: var(--color-background-soft);
+  color: var(--color-text);
+}
+
+.modal-body {
+  padding: var(--spacing-xl);
 }
 
 .form-group {
   margin-bottom: var(--spacing-lg);
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: var(--spacing-sm);
+  color: var(--color-text);
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-background);
+  color: var(--color-text);
+  transition: border-color 0.2s ease;
+  font-size: 0.875rem;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--color-border);
 }
 
 .members-list {
@@ -485,12 +695,14 @@ const toggleTeamExpand = async (teamId: string) => {
 .member-info {
   display: flex;
   flex-direction: column;
+  gap: var(--spacing-xs);
 }
 
 .add-member-section {
   display: flex;
   gap: var(--spacing-md);
-  align-items: flex-start;
+  align-items: flex-end;
+  margin-bottom: var(--spacing-xl);
 }
 
 .add-member-section .form-group {
@@ -498,17 +710,38 @@ const toggleTeamExpand = async (teamId: string) => {
   margin-bottom: 0;
 }
 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (max-width: 768px) {
+  .page-container {
+    padding: var(--spacing-md);
+  }
+
+  .modal {
+    margin: var(--spacing-md);
+    max-width: none;
+  }
+
+  .table td {
+    padding: var(--spacing-md);
+  }
+
+  .actions-cell {
+    flex-direction: column;
+  }
+
   .add-member-section {
     flex-direction: column;
+    align-items: stretch;
   }
 
   .add-member-section .btn {
     width: 100%;
   }
-
-  .modal {
-    width: 95%;
-  }
 }
 </style>
+

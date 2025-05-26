@@ -17,11 +17,16 @@
   display: flex;
   position: relative;
   width: 100%;
-  padding: 1.5vh 2rem;
+  padding: var(--spacing-xl) var(--spacing-2xl);
   background: var(--color-background);
-  transition: all 0.4s ease;
+  transition: all var(--transition-smooth);
   border-bottom: 1px solid var(--color-border);
   flex: 1;
+  align-items: flex-start;
+  gap: var(--spacing-xl);
+  border-radius: var(--radius-sm);
+  margin-bottom: 2px;
+  min-height: 120px;
 }
 
 .item:last-child {
@@ -30,51 +35,82 @@
 
 .item:hover {
   background: var(--color-background-soft);
+  transform: translateY(-1px);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.03),
+    0 1px 4px rgba(0, 0, 0, 0.05);
 }
 
 .details {
   flex: 1;
-  margin-left: 2rem;
   width: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
+  line-height: 1.7;
+  min-height: 0;
 }
 
 i {
   display: flex;
   place-items: center;
   place-content: center;
-  width: 42px;
-  height: 42px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
   color: var(--color-text);
-  opacity: 0.8;
-  transition: all 0.4s ease;
-  align-self: center;
+  opacity: 0.7;
+  transition: all var(--transition-smooth);
+  margin-top: 4px;
 }
 
 .item:hover i {
-  opacity: 1;
-  color: rgb(20, 73, 131);
+  opacity: 0.9;
+  color: var(--color-blue);
+  transform: scale(1.02);
 }
 
 h3 {
-  font-size: clamp(1.2rem, 2vh, 1.4rem);
+  font-size: clamp(1.125rem, 1.4vw, 1.2rem);
   font-weight: 400;
-  margin-bottom: 0.5vh;
+  margin-bottom: var(--spacing-sm);
   color: var(--color-heading);
-  transition: color 0.4s ease;
-  letter-spacing: -0.02em;
+  transition: color var(--transition-smooth);
+  letter-spacing: -0.015em;
+  line-height: 1.4;
 }
 
 .item:hover h3 {
-  color: rgb(20, 73, 131);
+  color: var(--color-blue);
+}
+
+@media (min-width: 768px) {
+  .item {
+    padding: var(--spacing-2xl) var(--spacing-3xl);
+    gap: var(--spacing-2xl);
+    min-height: 140px;
+  }
+
+  i {
+    width: 64px;
+    height: 64px;
+  }
 }
 
 @media (min-width: 1024px) {
   .item {
-    padding: 2vh 2.5rem;
+    padding: var(--spacing-3xl) var(--spacing-4xl);
+    gap: var(--spacing-3xl);
+    min-height: 160px;
+  }
+
+  i {
+    width: 72px;
+    height: 72px;
+  }
+
+  h3 {
+    font-size: clamp(1.2rem, 1.6vw, 1.3rem);
   }
 }
 </style>

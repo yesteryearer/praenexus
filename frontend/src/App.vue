@@ -283,16 +283,17 @@ nav a.router-link-exact-active {
   }
 
   .user-info-bar {
-    position: relative;
-    top: 0;
-    right: 0;
+    position: fixed;
+    top: var(--spacing-md);
+    right: var(--spacing-md);
     justify-content: flex-end;
-    width: 100%;
-    margin-bottom: var(--spacing-sm);
+    width: auto;
+    margin-bottom: 0;
     background: var(--color-background-soft);
     padding: var(--spacing-xs) var(--spacing-md);
-    max-width: none;
+    max-width: calc(100vw - var(--spacing-lg));
     min-width: 0;
+    z-index: 30;
   }
 
   .user-name {
@@ -336,13 +337,13 @@ nav a.router-link-exact-active {
 }
 
 .user-info-bar {
-  position: absolute;
+  position: fixed;
   top: var(--spacing-md);
   right: var(--spacing-xl);
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
-  z-index: 20;
+  z-index: 30;
   background: linear-gradient(
     90deg,
     transparent 0%,

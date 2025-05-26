@@ -106,6 +106,7 @@ const handleSubmit = async () => {
       email.value = ''
       password.value = ''
       confirmPassword.value = ''
+      error.value = ''
     } else {
       await authService.login(email.value, password.value)
       router.push('/home')
@@ -155,8 +156,13 @@ const handleSubmit = async () => {
 }
 
 .logo {
-  width: clamp(60px, 12vh, 100px);
+  width: clamp(100px, 18vh, 160px);
   height: auto;
+}
+
+.heading-1 {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  margin: 0;
 }
 
 .orange {
@@ -169,6 +175,7 @@ const handleSubmit = async () => {
   background: var(--color-background);
   border-radius: var(--border-radius);
   box-shadow: var(--shadow-md);
+  transition: all var(--transition-base);
 }
 
 .form-toggle {
@@ -181,10 +188,12 @@ const handleSubmit = async () => {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
+  width: 100%;
 }
 
 .form-group {
   margin-bottom: var(--spacing-md);
+  width: 100%;
 }
 
 @media (max-height: 700px) {
@@ -193,7 +202,11 @@ const handleSubmit = async () => {
   }
 
   .logo {
-    width: 50px;
+    width: clamp(80px, 15vh, 120px);
+  }
+
+  .heading-1 {
+    font-size: clamp(2rem, 5vw, 3rem);
   }
 
   .auth-card {
@@ -216,6 +229,7 @@ const handleSubmit = async () => {
   border-radius: var(--border-radius);
   margin-bottom: var(--spacing-md);
   font-size: 0.9em;
+  width: 100%;
 }
 
 .btn:disabled {
