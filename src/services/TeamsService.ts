@@ -1,4 +1,5 @@
 import type { Team } from '@/types/team'
+import type { Craftsperson } from '@/types/craftsperson'
 import { DatabaseApi } from '@/integration/api/DatabaseApi'
 
 export class TeamsService {
@@ -67,6 +68,67 @@ export class TeamsService {
   }
 
   async deleteTeam(id: string): Promise<void> {
+    const deactivateMembersQuery = `
+      UPDATE team_members
+      SET is_active = false, left_at = CURRENT_TIMESTAMP
+      WHERE team_id = $1 AND is_active = true
+    `
+    await this.api.query(deactivateMembersQuery, [id])
     await this.api.query('DELETE FROM teams WHERE id = $1', [id])
+  }
+
+  async getTeamMembers(teamId: string): Promise<Craftsperson[]> {
+    const query = `
+      SELECT e.*
+      FROM employees e
+      JOIN team_members tm ON e.id = tm.employee_id
+      WHERE tm.team_id = $1 AND tm.is_active = true
+      ORDER BY e.name, e.surname
+    `
+    const result = await this.api.query<Craftsperson>(query, [teamId])
+    return result.rows
+  }
+
+  async addTeamMember(teamId: string, employeeId: string): Promise<void> {
+    const query = `
+      INSERT INTO team_members (
+        team_id,
+        employee_id,
+        joined_at,
+        is_active
+      ) VALUES ($1, $2, CURRENT_TIMESTAMP, true)
+    `
+    await this.api.query(query, [teamId, employeeId])
+
+    const updateTeamQuery = `
+      UPDATE teams
+      SET active_member_count = (
+        SELECT COUNT(*)
+        FROM team_members
+        WHERE team_id = $1 AND is_active = true
+      )
+      WHERE id = $1
+    `
+    await this.api.query(updateTeamQuery, [teamId])
+  }
+
+  async removeTeamMember(teamId: string, employeeId: string): Promise<void> {
+    const query = `
+      UPDATE team_members
+      SET is_active = false, left_at = CURRENT_TIMESTAMP
+      WHERE team_id = $1 AND employee_id = $2 AND is_active = true
+    `
+    await this.api.query(query, [teamId, employeeId])
+
+    const updateTeamQuery = `
+      UPDATE teams
+      SET active_member_count = (
+        SELECT COUNT(*)
+        FROM team_members
+        WHERE team_id = $1 AND is_active = true
+      )
+      WHERE id = $1
+    `
+    await this.api.query(updateTeamQuery, [teamId])
   }
 }

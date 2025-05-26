@@ -16,7 +16,7 @@ import SupportIcon from './icons/IconSupport.vue'
             <CraftspeopleIcon />
           </template>
           <template #heading>
-            <span class="fade-to-orange">Craftspeople</span>
+            <span class="heading-text">Craftspeople</span>
           </template>
 
           Praelexis is home to a collective of virtuosos—software engineers, data scientists, and
@@ -26,13 +26,15 @@ import SupportIcon from './icons/IconSupport.vue'
         </SubjectItem>
       </router-link>
 
+      <div class="divider-line"></div>
+
       <router-link to="/teams" class="subject-link">
         <SubjectItem>
           <template #icon>
             <TeamIcon />
           </template>
           <template #heading>
-            <span class="fade-to-orange">Teams</span>
+            <span class="heading-text">Teams</span>
           </template>
 
           Our talent constellation forms purpose-built teams, each a center of excellence dedicated
@@ -40,13 +42,15 @@ import SupportIcon from './icons/IconSupport.vue'
         </SubjectItem>
       </router-link>
 
+      <div class="divider-line"></div>
+
       <router-link to="/clients" class="subject-link">
         <SubjectItem>
           <template #icon>
             <ClientIcon />
           </template>
           <template #heading>
-            <span class="fade-to-orange">Clients</span>
+            <span class="heading-text">Clients</span>
           </template>
 
           We partner with visionary organizations, guiding them through transformative journeys via
@@ -54,13 +58,15 @@ import SupportIcon from './icons/IconSupport.vue'
         </SubjectItem>
       </router-link>
 
+      <div class="divider-line"></div>
+
       <router-link to="/projects" class="subject-link">
         <SubjectItem>
           <template #icon>
             <ProjectIcon />
           </template>
           <template #heading>
-            <span class="fade-to-orange">Projects</span>
+            <span class="heading-text">Projects</span>
           </template>
 
           Our portfolio chronicles a legacy of innovation—ventures that have shaped industries and
@@ -68,16 +74,15 @@ import SupportIcon from './icons/IconSupport.vue'
         </SubjectItem>
       </router-link>
 
+      <div class="divider-line"></div>
+
       <router-link to="/support" class="subject-link">
         <SubjectItem>
           <template #icon>
             <SupportIcon />
           </template>
           <template #heading>
-            <span class="fade-to-orange">Support</span>
-            <span class="combined-word"
-              ><span class="blue">Prae</span><span class="orange">Nexus</span></span
-            >
+            <span class="heading-text">Support Praenexus</span>
           </template>
 
           Help us evolve this metatool into something extraordinary. Share your insights at
@@ -113,6 +118,7 @@ import SupportIcon from './icons/IconSupport.vue'
   color: inherit;
   display: block;
   outline: none !important;
+  border: none !important;
   border-radius: 12px;
   overflow: hidden;
   transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
@@ -122,7 +128,8 @@ import SupportIcon from './icons/IconSupport.vue'
 .subject-link:focus-visible,
 .subject-link:focus-within {
   outline: none !important;
-  box-shadow: none !important;
+  border: none !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2), 0 0 20px rgba(59, 130, 246, 0.1) !important;
 }
 
 .subject-link:hover {
@@ -130,13 +137,41 @@ import SupportIcon from './icons/IconSupport.vue'
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
 }
 
-.fade-to-orange {
-  color: var(--color-text);
-  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+.subject-link:hover :deep(svg) {
+  color: rgb(204, 88, 40);
+  filter: drop-shadow(0 0 8px rgba(204, 88, 40, 0.3));
+  transition: all 0.3s ease;
 }
 
-.subject-link:hover .fade-to-orange {
-  color: rgb(204, 88, 40);
+.heading-text {
+  color: rgb(59, 130, 246);
+}
+
+.divider-line {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(204, 88, 40, 0.2) 20%,
+    rgba(204, 88, 40, 0.6) 50%,
+    rgba(204, 88, 40, 0.2) 80%,
+    transparent 100%
+  );
+  margin: 0.5rem 0;
+  position: relative;
+}
+
+.divider-line::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 4px;
+  background: rgb(204, 88, 40);
+  border-radius: 50%;
+  opacity: 0.8;
 }
 
 @media (min-width: 768px) {

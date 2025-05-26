@@ -296,24 +296,25 @@ const closeModal = () => {
 
 .actions {
   margin-bottom: 2rem;
-  display: flex;
-  justify-content: flex-end;
 }
 
 .add-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
   background: var(--color-background-soft);
-  color: var(--color-text);
   border: 1px solid var(--color-border);
-  padding: 0.75rem 1.5rem;
-  border-radius: 4px;
+  border-radius: 8px;
+  color: var(--color-heading);
+  font-size: 0.95rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  font-weight: 400;
 }
 
 .add-button:hover {
-  background: var(--color-background-mute);
-  transform: translateY(-1px);
+  background: var(--color-background);
+  transform: translateY(-2px);
 }
 
 .list-container {
@@ -465,30 +466,26 @@ td {
 }
 
 .action-button {
-  padding: 0.25rem 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  margin-right: 0.5rem;
+  background: var(--color-background-soft);
   border: 1px solid var(--color-border);
-  border-radius: 2px;
-  cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: 400;
-  transition: all 0.2s ease;
-  background: var(--color-background);
+  transition: all 0.3s ease;
 }
 
 .action-button.edit {
-  color: rgb(59, 130, 246);
-}
-
-.action-button.edit:hover {
-  background: rgba(59, 130, 246, 0.1);
+  color: var(--color-heading);
 }
 
 .action-button.delete {
-  color: rgb(239, 68, 68);
+  color: var(--color-text);
 }
 
-.action-button.delete:hover {
-  background: rgba(239, 68, 68, 0.1);
+.action-button:hover {
+  background: var(--color-background);
+  transform: translateY(-2px);
 }
 
 .modal-overlay {

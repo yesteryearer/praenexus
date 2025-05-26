@@ -5,7 +5,7 @@
       <p>
         Help us evolve this metatool into something extraordinary. Share your insights at
         <a href="mailto:rocco@praelexis.com">rocco@praelexis.com</a>, or fuel our mission with a
-        coffee contribution.
+        <a href="https://buymeacoffee.com/roccozie" target="_blank">coffee contribution</a>.
       </p>
       <img src="@/assets/snufkin-chillin.jpg" alt="Snufkin chilling" class="snufkin-image" />
     </div>

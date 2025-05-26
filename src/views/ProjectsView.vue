@@ -1,87 +1,121 @@
 <template>
-  <div class="projects">
+  <div class="view-section">
     <TitleBar title="Projects" subtitle="pragma" />
 
-    <div class="actions">
-      <button @click="showAddModal = true" class="add-button">
-        <span class="button-text">Add Project</span>
-      </button>
-    </div>
+    <div class="view-card">
+      <div class="actions">
+        <button @click="showAddModal = true" class="add-button">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add Project</span>
+        </button>
+      </div>
 
-    <div class="list-container" v-if="!loading">
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Client</th>
-              <th>Team</th>
-              <th>Status</th>
-              <th>Progress</th>
-              <th>Priority</th>
-              <th>Start Date</th>
-              <th>End Date</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="project in projects" :key="project.id" class="table-row">
-              <td class="name-cell">{{ project.name }}</td>
-              <td class="client-cell">{{ project.client }}</td>
-              <td class="team-cell">{{ project.team || '-' }}</td>
-              <td>
-                <span :class="['status-badge', project.status.toLowerCase()]">
-                  {{ project.status }}
-                </span>
-              </td>
-              <td class="progress-cell">
-                <div class="progress-bar">
-                  <div
-                    class="progress-fill"
-                    :style="{ width: `${project.progress_percentage}%` }"
-                  ></div>
-                  <span class="progress-text">{{ project.progress_percentage }}%</span>
-                </div>
-              </td>
-              <td>
-                <span :class="['priority-badge', project.priority.toLowerCase()]">
-                  {{ project.priority }}
-                </span>
-              </td>
-              <td class="date-cell">{{ formatDate(project.start_date) }}</td>
-              <td class="date-cell">{{ formatDate(project.end_date) }}</td>
-              <td class="actions-cell">
-                <button @click="editProject" class="action-button edit">Edit</button>
-                <button @click="removeProject(project.id)" class="action-button delete">
-                  Remove
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="list-container" v-if="!loading">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Client</th>
+                <th>Team</th>
+                <th>Status</th>
+                <th>Progress</th>
+                <th>Priority</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="project in projects" :key="project.id" class="table-row">
+                <td class="name-cell">{{ project.name }}</td>
+                <td class="client-cell">{{ project.client }}</td>
+                <td class="team-cell">
+                  <select
+                    v-model="project.team"
+                    @change="editProject(project)"
+                    class="team-select"
+                    :disabled="loading"
+                  >
+                    <option value="">No team assigned</option>
+                    <option v-for="team in teams" :key="team.id" :value="team.name">
+                      {{ team.name }}
+                    </option>
+                  </select>
+                </td>
+                <td>
+                  <span :class="['status-badge', project.status.toLowerCase()]">
+                    {{ project.status }}
+                  </span>
+                </td>
+                <td class="progress-cell">
+                  <div class="progress-bar">
+                    <div
+                      class="progress-fill"
+                      :style="{ width: `${project.progress_percentage}%` }"
+                    ></div>
+                    <span class="progress-text">{{ project.progress_percentage }}%</span>
+                  </div>
+                </td>
+                <td>
+                  <span :class="['priority-badge', project.priority.toLowerCase()]">
+                    {{ project.priority }}
+                  </span>
+                </td>
+                <td class="date-cell">{{ formatDate(project.start_date) }}</td>
+                <td class="date-cell">{{ formatDate(project.end_date) }}</td>
+                <td class="actions-cell">
+                  <button @click="editProject(project)" class="action-button edit">Edit</button>
+                  <button @click="removeProject(project.id)" class="action-button delete">
+                    Remove
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div v-else class="loading-container">
+        <div class="loading-spinner"></div>
       </div>
     </div>
 
-    <div v-else class="loading-container">
-      <div class="loading-spinner"></div>
-    </div>
-
     <div v-if="showAddModal" class="modal-overlay" @click="closeModal">
-      <div class="modal" @click.stop>
+      <div class="modal view-card" @click.stop>
         <div class="modal-header">
-          <h2>Create New Project</h2>
+          <h2 class="view-heading">Create New Project</h2>
           <div class="modal-accent"></div>
         </div>
 
         <form @submit.prevent="addProject" class="modal-form">
           <div class="form-row">
             <div class="form-group">
-              <label for="name">Project Name</label>
-              <input type="text" id="name" v-model="newProject.name" required />
+              <label for="name" class="view-text">Project Name</label>
+              <input
+                type="text"
+                id="name"
+                v-model="newProject.name"
+                required
+                class="view-subtext"
+              />
             </div>
             <div class="form-group">
-              <label for="client">Client</label>
-              <select id="client" v-model="newProject.client" required>
+              <label for="client" class="view-text">Client</label>
+              <select id="client" v-model="newProject.client" required class="view-subtext">
                 <option value="">Select a client</option>
                 <option v-for="client in clients" :key="client.id" :value="client.name">
                   {{ client.name }}
@@ -92,8 +126,8 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label for="team">Team</label>
-              <select id="team" v-model="newProject.team">
+              <label for="team" class="view-text">Team</label>
+              <select id="team" v-model="newProject.team" class="view-subtext">
                 <option value="">No team assigned</option>
                 <option v-for="team in teams" :key="team.id" :value="team.name">
                   {{ team.name }}
@@ -101,19 +135,25 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="start_date">Start Date</label>
-              <input type="date" id="start_date" v-model="newProject.start_date" required />
+              <label for="start_date" class="view-text">Start Date</label>
+              <input
+                type="date"
+                id="start_date"
+                v-model="newProject.start_date"
+                required
+                class="view-subtext"
+              />
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
-              <label for="end_date">End Date</label>
-              <input type="date" id="end_date" v-model="newProject.end_date" />
+              <label for="end_date" class="view-text">End Date</label>
+              <input type="date" id="end_date" v-model="newProject.end_date" class="view-subtext" />
             </div>
             <div class="form-group">
-              <label for="status">Status</label>
-              <select id="status" v-model="newProject.status" required>
+              <label for="status" class="view-text">Status</label>
+              <select id="status" v-model="newProject.status" required class="view-subtext">
                 <option value="planning">Planning</option>
                 <option value="in_progress">In Progress</option>
                 <option value="completed">Completed</option>
@@ -125,8 +165,8 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label for="priority">Priority</label>
-              <select id="priority" v-model="newProject.priority" required>
+              <label for="priority" class="view-text">Priority</label>
+              <select id="priority" v-model="newProject.priority" required class="view-subtext">
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
@@ -134,31 +174,43 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="budget">Budget</label>
-              <input type="number" id="budget" v-model="newProject.budget" step="0.01" />
+              <label for="budget" class="view-text">Budget</label>
+              <input
+                type="number"
+                id="budget"
+                v-model="newProject.budget"
+                step="0.01"
+                class="view-subtext"
+              />
             </div>
           </div>
 
           <div class="form-group">
-            <label for="description">Description</label>
+            <label for="description" class="view-text">Description</label>
             <textarea
               id="description"
               v-model="newProject.description"
               rows="3"
-              class="form-textarea"
+              class="form-textarea view-subtext"
             ></textarea>
           </div>
 
           <div class="form-row">
             <div class="form-group">
-              <label for="actual_cost">Actual Cost</label>
-              <input type="number" id="actual_cost" v-model="newProject.actual_cost" step="0.01" />
+              <label for="actual_cost" class="view-text">Actual Cost</label>
+              <input
+                type="number"
+                id="actual_cost"
+                v-model="newProject.actual_cost"
+                step="0.01"
+                class="view-subtext"
+              />
             </div>
           </div>
 
           <div class="modal-actions">
-            <button type="button" @click="closeModal" class="cancel-button">Cancel</button>
-            <button type="submit" class="submit-button" :disabled="loading">Create Project</button>
+            <button type="button" @click="closeModal" class="close-button">Cancel</button>
+            <button type="submit" class="add-button" :disabled="loading">Create Project</button>
           </div>
         </form>
       </div>
@@ -263,8 +315,28 @@ const addProject = async () => {
   }
 }
 
-const editProject = () => {
-  // TODO: Implement edit functionality with modal
+const editProject = async (project: Project) => {
+  try {
+    loading.value = true
+    const updatedProject = await projectService.updateProject(project.id, {
+      team: project.team,
+      status: project.status,
+      priority: project.priority,
+      progress_percentage: project.progress_percentage,
+      actual_cost: project.actual_cost,
+      budget: project.budget,
+      description: project.description,
+      end_date: project.end_date,
+    })
+    const index = projects.value.findIndex((p) => p.id === project.id)
+    if (index !== -1) {
+      projects.value[index] = updatedProject
+    }
+  } catch (error) {
+    console.error('Failed to update project:', error)
+  } finally {
+    loading.value = false
+  }
 }
 
 const removeProject = async (id: string) => {
@@ -298,94 +370,59 @@ const closeModal = () => {
 </script>
 
 <style scoped>
-.projects {
-  padding: 2rem;
-  color: var(--color-text);
-  min-height: 100vh;
-  background: var(--color-background);
-}
-
 .actions {
   margin-bottom: 2rem;
-  display: flex;
-  justify-content: flex-end;
 }
 
 .add-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
   background: var(--color-background-soft);
-  color: var(--color-text);
   border: 1px solid var(--color-border);
-  padding: 0.75rem 1.5rem;
-  border-radius: 4px;
+  border-radius: 8px;
+  color: var(--color-heading);
+  font-size: 0.95rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  font-weight: 400;
 }
 
 .add-button:hover {
-  background: var(--color-background-mute);
-  transform: translateY(-1px);
-}
-
-.list-container {
-  background: var(--color-background-soft);
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-}
-
-.loading-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 200px;
-}
-
-.loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 2px solid var(--color-border);
-  border-top-color: var(--color-text);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  background: var(--color-background);
+  transform: translateY(-2px);
 }
 
 .table-wrapper {
+  width: 100%;
   overflow-x: auto;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
+  margin-top: 1rem;
 }
 
 th {
-  background: var(--color-background-mute);
-  padding: 1rem;
   text-align: left;
-  font-weight: 500;
+  padding: 1rem;
+  font-weight: 400;
   color: var(--color-heading);
-  font-size: 0.875rem;
   border-bottom: 1px solid var(--color-border);
-}
-
-.table-row {
-  border-bottom: 1px solid var(--color-border);
-}
-
-.table-row:hover {
-  background: var(--color-background);
 }
 
 td {
   padding: 1rem;
-  vertical-align: middle;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table-row {
+  transition: background-color 0.3s ease;
+}
+
+.table-row:hover {
+  background-color: var(--color-background-soft);
 }
 
 .name-cell {
@@ -393,26 +430,34 @@ td {
   color: var(--color-heading);
 }
 
-.client-cell {
-  color: var(--color-text);
-  opacity: 0.8;
-}
-
+.client-cell,
 .team-cell {
   color: var(--color-text);
   opacity: 0.8;
 }
 
-.status-badge {
-  padding: 0.25rem 0.5rem;
-  border-radius: 2px;
-  font-size: 0.75rem;
+.team-select {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-background);
+  color: var(--color-heading);
+  font-size: 0.85rem;
+}
+
+.status-badge,
+.priority-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
   font-weight: 400;
 }
 
 .status-badge.planning {
-  background: rgba(156, 163, 175, 0.1);
-  color: rgb(156, 163, 175);
+  background: var(--color-background-soft);
+  color: var(--color-text);
 }
 
 .status-badge.in_progress {
@@ -426,8 +471,8 @@ td {
 }
 
 .status-badge.on_hold {
-  background: rgba(245, 158, 11, 0.1);
-  color: rgb(245, 158, 11);
+  background: rgba(234, 179, 8, 0.1);
+  color: rgb(234, 179, 8);
 }
 
 .status-badge.cancelled {
@@ -435,48 +480,39 @@ td {
   color: rgb(239, 68, 68);
 }
 
-.priority-badge {
-  padding: 0.25rem 0.5rem;
-  border-radius: 2px;
-  font-size: 0.75rem;
-  font-weight: 400;
-}
-
 .priority-badge.low {
-  background: rgba(156, 163, 175, 0.1);
-  color: rgb(156, 163, 175);
+  background: var(--color-background-soft);
+  color: var(--color-text);
 }
 
 .priority-badge.medium {
-  background: rgba(59, 130, 246, 0.1);
-  color: rgb(59, 130, 246);
+  background: rgba(234, 179, 8, 0.1);
+  color: rgb(234, 179, 8);
 }
 
 .priority-badge.high {
-  background: rgba(245, 158, 11, 0.1);
-  color: rgb(245, 158, 11);
-}
-
-.priority-badge.critical {
   background: rgba(239, 68, 68, 0.1);
   color: rgb(239, 68, 68);
 }
 
-.progress-cell {
-  min-width: 120px;
+.priority-badge.critical {
+  background: rgba(220, 38, 38, 0.1);
+  color: rgb(220, 38, 38);
 }
 
 .progress-bar {
-  background: var(--color-background);
-  border-radius: 4px;
-  height: 8px;
-  position: relative;
+  width: 100%;
+  height: 6px;
+  background: var(--color-background-soft);
+  border-radius: 3px;
   overflow: hidden;
+  position: relative;
 }
 
 .progress-fill {
-  background: rgb(59, 130, 246);
   height: 100%;
+  background: var(--color-heading);
+  border-radius: 3px;
   transition: width 0.3s ease;
 }
 
@@ -484,101 +520,96 @@ td {
   position: absolute;
   right: 0;
   top: -1.25rem;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   color: var(--color-text);
   opacity: 0.8;
 }
 
 .date-cell {
   color: var(--color-text);
-  opacity: 0.6;
-  font-size: 0.875rem;
-}
-
-.actions-cell {
-  display: flex;
-  gap: 0.5rem;
+  opacity: 0.8;
+  font-size: 0.85rem;
 }
 
 .action-button {
-  padding: 0.25rem 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  margin-right: 0.5rem;
+  background: var(--color-background-soft);
   border: 1px solid var(--color-border);
-  border-radius: 2px;
-  cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: 400;
-  transition: all 0.2s ease;
-  background: var(--color-background);
+  transition: all 0.3s ease;
 }
 
 .action-button.edit {
-  color: rgb(59, 130, 246);
-}
-
-.action-button.edit:hover {
-  background: rgba(59, 130, 246, 0.1);
+  color: var(--color-heading);
 }
 
 .action-button.delete {
-  color: rgb(239, 68, 68);
+  color: var(--color-text);
 }
 
-.action-button.delete:hover {
-  background: rgba(239, 68, 68, 0.1);
+.action-button:hover {
+  background: var(--color-background);
+  transform: translateY(-2px);
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-heading);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
 }
 
 .modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.4);
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1000;
-  backdrop-filter: blur(2px);
 }
 
 .modal {
-  background: var(--color-background);
-  border-radius: 8px;
-  width: 100%;
-  max-width: 600px;
+  width: 90%;
+  max-width: 800px;
   max-height: 90vh;
   overflow-y: auto;
-  border: 1px solid var(--color-border);
 }
 
 .modal-header {
-  padding: 1.5rem 1.5rem 1rem;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.modal-header h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 400;
-  color: var(--color-heading);
+  margin-bottom: 2rem;
 }
 
 .modal-accent {
   width: 40px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--color-text), transparent);
+  height: 3px;
+  background: var(--color-heading);
   margin-top: 0.5rem;
-  opacity: 0.4;
 }
 
 .modal-form {
-  padding: 1.5rem;
+  margin-bottom: 2rem;
 }
 
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .form-group {
@@ -588,93 +619,77 @@ td {
 .form-group label {
   display: block;
   margin-bottom: 0.5rem;
-  color: var(--color-heading);
-  font-weight: 400;
-  font-size: 0.875rem;
 }
 
 .form-group input,
 .form-group select,
-.form-group textarea {
+.form-textarea {
   width: 100%;
-  padding: 0.5rem;
+  padding: 0.75rem;
   border: 1px solid var(--color-border);
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--color-background);
-  color: var(--color-text);
-  transition: border-color 0.2s ease;
-  font-size: 0.875rem;
-}
-
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
-  border-color: var(--color-text);
-  outline: none;
+  color: var(--color-heading);
+  font-size: 0.95rem;
 }
 
 .form-textarea {
   resize: vertical;
-  min-height: 80px;
+  min-height: 100px;
 }
 
 .modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 1rem;
-  margin-top: 2rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-border);
 }
 
-.submit-button,
-.cancel-button {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: 400;
-  transition: all 0.2s ease;
-  background: var(--color-background);
+.close-button,
+.add-button {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
 }
 
-.submit-button {
-  color: var(--color-text);
+.close-button {
+  background: var(--color-background-soft);
+  color: var(--color-heading);
 }
 
-.submit-button:hover {
-  background: var(--color-background-mute);
+.add-button {
+  background: var(--color-heading);
+  color: var(--color-background);
 }
 
-.submit-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.close-button:hover,
+.add-button:hover {
+  transform: translateY(-2px);
 }
 
-.cancel-button {
-  color: var(--color-text);
-}
-
-.cancel-button:hover {
-  background: var(--color-background-mute);
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (max-width: 768px) {
-  .projects {
-    padding: 1rem;
+  .modal {
+    width: 95%;
   }
 
   .form-row {
     grid-template-columns: 1fr;
+    gap: 1rem;
   }
 
-  .modal {
-    margin: 1rem;
-    max-width: none;
-  }
-
-  .actions-cell {
+  .modal-actions {
     flex-direction: column;
+  }
+
+  .close-button,
+  .add-button {
+    width: 100%;
   }
 }
 </style>

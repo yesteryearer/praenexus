@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router'
 import HelloWorld from './components/FrontPage.vue'
+import '@/assets/styles/shared.css'
 </script>
 
 <template>
   <div class="app-container">
     <header>
-      <img alt="Praelexis logo" class="logo" src="@/assets/praelexis-logo.png" width="248" height="251" />
+      <img
+        alt="Praelexis logo"
+        class="logo"
+        src="@/assets/praelexis-logo.png"
+        width="248"
+        height="251"
+      />
 
       <div class="wrapper">
         <HelloWorld msg="Prae"><span class="orange">Nexus</span></HelloWorld>
@@ -26,7 +33,7 @@ import HelloWorld from './components/FrontPage.vue'
       </div>
     </header>
 
-    <main class="main-content">
+    <main class="main-content view-container">
       <RouterView />
     </main>
   </div>
