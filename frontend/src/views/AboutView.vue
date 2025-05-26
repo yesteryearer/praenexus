@@ -16,7 +16,7 @@
     </div>
 
     <div class="etymology card">
-      <h2 class="text-center">Etymology</h2>
+      <h1 class="text-center">Etymology</h1>
 
       <div class="etymology-card">
         <div class="word">
@@ -44,6 +44,8 @@
             <p class="definition">
               <span class="lexis">lexis</span>: from Greek λέξις (lexis), meaning 'word', 'speech',
               or 'diction', from λέγω (lego) 'to speak' or 'to choose'.
+              <br />
+              <br />
             </p>
           </div>
           <div class="meaning">
@@ -61,6 +63,7 @@
               <span class="nexus">nexus</span>: mid 17th century: from Latin, 'a binding together',
               from nex- 'bound', from the verb nectere.
             </p>
+            <br />
           </div>
           <div class="meaning">
             <p>
@@ -72,11 +75,8 @@
       </div>
     </div>
 
-    <div class="values">
-      <div class="values-header">
-        <h2>Our Values</h2>
-        <div class="divider"></div>
-      </div>
+    <div class="values card">
+      <h1 class="text-center">Our Values</h1>
 
       <div class="values-container">
         <div class="value-item">
@@ -163,7 +163,6 @@ import TitleBar from '@/components/TitleBar.vue'
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 800px;
   box-sizing: border-box;
   background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
   gap: clamp(var(--spacing-lg), 4vh, var(--spacing-xl));
@@ -286,22 +285,6 @@ import TitleBar from '@/components/TitleBar.vue'
   width: 100%;
   opacity: 0;
   animation: fadeIn var(--transition-base) 0.4s forwards;
-}
-
-.values-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: var(--spacing-2xl);
-}
-
-.values-header h2 {
-  font-size: var(--text-xl);
-  font-weight: 300;
-  color: var(--color-heading);
-  letter-spacing: 0.1em;
-  margin: 0 0 var(--spacing-md) 0;
-  text-transform: uppercase;
 }
 
 .values-container {
@@ -504,8 +487,8 @@ import TitleBar from '@/components/TitleBar.vue'
     gap: var(--spacing-md);
   }
 
-  .values-header {
-    margin-bottom: var(--spacing-lg);
+  .values {
+    padding: var(--spacing-md);
   }
 
   .values-container {

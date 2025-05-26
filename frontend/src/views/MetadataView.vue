@@ -15,6 +15,7 @@ import TitleBar from '@/components/TitleBar.vue'
 .page-container {
   opacity: 0;
   animation: fadeIn var(--transition-base) forwards;
+  background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
 }
 
 .content {

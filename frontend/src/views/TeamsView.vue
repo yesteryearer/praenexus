@@ -398,7 +398,9 @@ const toggleTeamExpand = async (teamId: string) => {
 .page-container {
   padding: var(--spacing-lg);
   min-height: 100vh;
-  background: transparent;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
 }
 
 .card {
@@ -744,4 +746,3 @@ const toggleTeamExpand = async (teamId: string) => {
   }
 }
 </style>
-

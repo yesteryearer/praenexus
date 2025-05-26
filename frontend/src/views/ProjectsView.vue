@@ -143,12 +143,7 @@
             </div>
             <div class="form-group">
               <label for="start_date">Start Date</label>
-              <input
-                type="date"
-                id="start_date"
-                v-model="newProject.start_date"
-                required
-              />
+              <input type="date" id="start_date" v-model="newProject.start_date" required />
             </div>
           </div>
 
@@ -181,33 +176,19 @@
             </div>
             <div class="form-group">
               <label for="budget">Budget</label>
-              <input
-                type="number"
-                id="budget"
-                v-model="newProject.budget"
-                step="0.01"
-              />
+              <input type="number" id="budget" v-model="newProject.budget" step="0.01" />
             </div>
           </div>
 
           <div class="form-group">
             <label for="description">Description</label>
-            <textarea
-              id="description"
-              v-model="newProject.description"
-              rows="3"
-            ></textarea>
+            <textarea id="description" v-model="newProject.description" rows="3"></textarea>
           </div>
 
           <div class="form-row">
             <div class="form-group">
               <label for="actual_cost">Actual Cost</label>
-              <input
-                type="number"
-                id="actual_cost"
-                v-model="newProject.actual_cost"
-                step="0.01"
-              />
+              <input type="number" id="actual_cost" v-model="newProject.actual_cost" step="0.01" />
             </div>
           </div>
 
@@ -375,7 +356,10 @@ const closeModal = () => {
 .page-container {
   padding: var(--spacing-lg);
   min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
   background: transparent;
+  background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
 }
 
 .card {

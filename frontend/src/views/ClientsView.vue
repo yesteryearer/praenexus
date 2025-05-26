@@ -29,20 +29,26 @@
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Total Projects</th>
-                <th>Active Projects</th>
-                <th>Completed Projects</th>
-                <th>Total Revenue</th>
+                <th>Contact Person</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Projects</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="client in clients" :key="client.id">
                 <td class="name-cell">{{ client.name }}</td>
-                <td>{{ client.total_projects }}</td>
-                <td>{{ client.active_projects }}</td>
-                <td>{{ client.completed_projects }}</td>
-                <td class="revenue-cell">${{ client.total_revenue.toLocaleString() }}</td>
+                <td>{{ (client as any).contact_person }}</td>
+                <td class="email-cell">{{ (client as any).email }}</td>
+                <td class="phone-cell">{{ (client as any).phone }}</td>
+                <td>
+                  <span :class="['badge', (client as any).active ? 'badge-active' : 'badge-inactive']">
+                    {{ (client as any).active ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td class="projects-cell">{{ client.total_projects }}</td>
                 <td class="actions-cell">
                   <button @click="editClient(client)" class="btn btn-secondary">Edit</button>
                   <button @click="removeClient(client.id)" class="btn btn-danger">Remove</button>
@@ -88,24 +94,36 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label for="total_projects">Total Projects</label>
-              <input type="number" id="total_projects" v-model="newClient.total_projects" min="0" />
+              <label for="contact_person">Contact Person</label>
+              <input type="text" id="contact_person" v-model="(newClient as any).contact_person" required />
             </div>
             <div class="form-group">
-              <label for="active_projects">Active Projects</label>
-              <input type="number" id="active_projects" v-model="newClient.active_projects" min="0" />
+              <label for="email">Email</label>
+              <input type="email" id="email" v-model="(newClient as any).email" required />
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
-              <label for="completed_projects">Completed Projects</label>
-              <input type="number" id="completed_projects" v-model="newClient.completed_projects" min="0" />
+              <label for="phone">Phone</label>
+              <input type="tel" id="phone" v-model="(newClient as any).phone" />
             </div>
             <div class="form-group">
-              <label for="total_revenue">Total Revenue</label>
-              <input type="number" id="total_revenue" v-model="newClient.total_revenue" min="0" step="0.01" />
+              <label for="status">Status</label>
+              <select id="status" v-model="(newClient as any).active" required>
+                <option :value="true">Active</option>
+                <option :value="false">Inactive</option>
+              </select>
             </div>
+          </div>
+
+          <div class="form-group">
+            <label for="address">Address</label>
+            <textarea
+              id="address"
+              v-model="(newClient as any).address"
+              rows="3"
+            ></textarea>
           </div>
 
           <div class="modal-actions">
@@ -134,8 +152,13 @@ const clients = ref<Client[]>([])
 const showAddModal = ref(false)
 const loading = ref(true)
 
-const newClient = ref<Omit<Client, 'id' | 'created_at' | 'updated_at'>>({
+const newClient = ref<any>({
   name: '',
+  contact_person: '',
+  email: '',
+  phone: '',
+  address: '',
+  active: true,
   total_projects: 0,
   active_projects: 0,
   completed_projects: 0,
@@ -190,6 +213,11 @@ const closeModal = () => {
   showAddModal.value = false
   newClient.value = {
     name: '',
+    contact_person: '',
+    email: '',
+    phone: '',
+    address: '',
+    active: true,
     total_projects: 0,
     active_projects: 0,
     completed_projects: 0,
@@ -201,8 +229,10 @@ const closeModal = () => {
 <style scoped>
 .page-container {
   padding: var(--spacing-lg);
-  min-height: 100vh;
-  background: transparent;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
 }
 
 .card {
@@ -320,9 +350,16 @@ const closeModal = () => {
   color: var(--color-text);
 }
 
-.revenue-cell {
+.email-cell,
+.phone-cell {
   color: var(--color-text);
-  font-weight: 500;
+  opacity: 0.8;
+  font-size: 0.875rem;
+}
+
+.projects-cell {
+  color: var(--color-text);
+  opacity: 0.8;
 }
 
 .badge {

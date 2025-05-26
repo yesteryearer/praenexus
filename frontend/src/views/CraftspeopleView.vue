@@ -291,8 +291,10 @@ const closeModal = () => {
 <style scoped>
 .page-container {
   padding: var(--spacing-lg);
+  width: 100%;
   min-height: 100vh;
-  background: transparent;
+  background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
+  overflow: hidden;
 }
 
 .card {
