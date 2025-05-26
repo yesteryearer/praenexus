@@ -4,15 +4,16 @@ import HelloWorld from './components/FrontPage.vue'
 import '@/assets/styles/shared.css'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { authService } from '@/services/AuthenticationService'
 
 const route = useRoute()
-const isAuthenticated = computed(() => localStorage.getItem('isAuthenticated') === 'true')
+const isAuthenticated = computed(() => authService.isUserAuthenticated())
 const requiresAuth = computed(() => route.meta.requiresAuth !== false)
 const showHeader = computed(() => isAuthenticated.value && requiresAuth.value)
 </script>
 
 <template>
-  <div v-if="requiresAuth" class="app-container">
+  <div v-if="isAuthenticated" class="app-container">
     <header v-if="showHeader" class="sidebar">
       <img
         alt="Praelexis logo"

@@ -1,8 +1,8 @@
 <template>
-  <div class="view-section">
+  <div class="page-container">
     <TitleBar title="Craftspeople" subtitle="demopolis" />
 
-    <div class="view-card card">
+    <div class="card">
       <div class="actions">
         <button @click="showAddModal = true" class="btn btn-primary">
           <svg
@@ -97,65 +97,55 @@
     <div v-if="showAddModal" class="modal-overlay" @click="closeModal">
       <div class="modal" @click.stop>
         <div class="modal-header">
-          <h2 class="heading-2">Welcome a New Citizen</h2>
-          <div class="divider"></div>
+          <h2>Welcome a New Citizen</h2>
+          <button @click="closeModal" class="close-btn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
 
-        <form @submit.prevent="addCraftsperson" class="modal-form">
+        <form @submit.prevent="addCraftsperson" class="modal-body">
           <div class="form-row">
             <div class="form-group">
-              <label for="name" class="form-label">Name</label>
-              <input
-                type="text"
-                id="name"
-                v-model="newCraftsperson.name"
-                required
-                class="form-input"
-              />
+              <label for="name">Name</label>
+              <input type="text" id="name" v-model="newCraftsperson.name" required />
             </div>
             <div class="form-group">
-              <label for="surname" class="form-label">Surname</label>
-              <input
-                type="text"
-                id="surname"
-                v-model="newCraftsperson.surname"
-                required
-                class="form-input"
-              />
+              <label for="surname">Surname</label>
+              <input type="text" id="surname" v-model="newCraftsperson.surname" required />
             </div>
           </div>
 
           <div class="form-group">
-            <label for="email" class="form-label">Email</label>
-            <input
-              type="email"
-              id="email"
-              v-model="newCraftsperson.email"
-              required
-              class="form-input"
-            />
+            <label for="email">Email</label>
+            <input type="email" id="email" v-model="newCraftsperson.email" required />
           </div>
 
           <div class="form-group">
-            <label for="title" class="form-label">Title</label>
-            <input
-              type="text"
-              id="title"
-              v-model="newCraftsperson.title"
-              required
-              class="form-input"
-            />
+            <label for="title">Title</label>
+            <input type="text" id="title" v-model="newCraftsperson.title" required />
           </div>
 
           <div class="form-group">
-            <label for="skills" class="form-label">Skills</label>
+            <label for="skills">Skills</label>
             <input
               type="text"
               id="skills"
               v-model="skillsInput"
               placeholder="Enter skills separated by commas"
               @input="updateSkills"
-              class="form-input"
             />
             <div class="skills-preview">
               <span v-for="skill in newCraftsperson.skills" :key="skill" class="badge badge-info">{{
@@ -166,8 +156,8 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label for="status" class="form-label">Status</label>
-              <select id="status" v-model="newCraftsperson.status" required class="form-select">
+              <label for="status">Status</label>
+              <select id="status" v-model="newCraftsperson.status" required>
                 <option value="available">Available</option>
                 <option value="assigned">Assigned</option>
                 <option value="open">Open</option>
@@ -177,13 +167,8 @@
           </div>
 
           <div class="form-group" v-if="newCraftsperson.status === 'assigned'">
-            <label for="assigned_until" class="form-label">Assignment End Date</label>
-            <input
-              type="date"
-              id="assigned_until"
-              v-model="newCraftsperson.assigned_until"
-              class="form-input"
-            />
+            <label for="assigned_until">Assignment End Date</label>
+            <input type="date" id="assigned_until" v-model="newCraftsperson.assigned_until" />
           </div>
 
           <div class="modal-actions">
@@ -304,45 +289,64 @@ const closeModal = () => {
 </script>
 
 <style scoped>
-.view-section {
+.page-container {
   padding: var(--spacing-lg);
   min-height: 100vh;
   background: transparent;
 }
 
-.view-card {
+.card {
   background: var(--color-background);
   border-radius: 12px;
   border: 1px solid var(--color-border);
   overflow: hidden;
+  padding: var(--spacing-xl);
 }
 
 .actions {
   margin-bottom: var(--spacing-xl);
 }
 
-.add-craftsperson-button {
+.btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  background: var(--color-background-soft);
-  border: 1px solid var(--color-border);
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: none;
   border-radius: 8px;
-  color: var(--color-text);
   font-size: 0.875rem;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
+  text-decoration: none;
 }
 
-.add-craftsperson-button:hover {
-  background: var(--color-background);
-  border-color: var(--color-text);
+.btn-primary {
+  background: var(--color-primary);
+  color: white;
 }
 
-.add-craftsperson-button svg {
-  width: 16px;
-  height: 16px;
+.btn-primary:hover {
+  background: var(--color-primary-dark);
+}
+
+.btn-secondary {
+  background: var(--color-background-soft);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.btn-secondary:hover {
+  background: var(--color-background-mute);
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  color: white;
+}
+
+.btn-danger:hover {
+  background: var(--color-danger-dark);
 }
 
 .list-container {
@@ -360,7 +364,7 @@ const closeModal = () => {
   width: 40px;
   height: 40px;
   border: 2px solid var(--color-border);
-  border-top-color: var(--color-text);
+  border-top-color: var(--color-primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -375,40 +379,25 @@ const closeModal = () => {
   border-collapse: collapse;
 }
 
-th {
+.table th {
   background: var(--color-background-mute);
-  padding: 1rem 1.5rem;
+  padding: var(--spacing-lg);
   text-align: left;
-  font-weight: 500;
-  color: var(--color-text);
+  font-weight: 600;
+  color: var(--color-text-secondary);
   font-size: 0.875rem;
   border-bottom: 1px solid var(--color-border);
   white-space: nowrap;
 }
 
-.table-row {
-  border-bottom: 1px solid var(--color-border);
-  transition: background-color 0.2s ease;
-}
-
-.table-row:hover {
-  background: var(--color-background-mute);
-}
-
-td {
-  padding: 1rem 1.5rem;
+.table td {
+  padding: var(--spacing-lg);
   vertical-align: middle;
   border-bottom: 1px solid var(--color-border);
 }
 
-.name-cell {
-  font-weight: 500;
-  color: var(--color-text);
-}
-
-.title-cell {
-  color: var(--color-text);
-  opacity: 0.8;
+.table tr:hover {
+  background: var(--color-background-soft);
 }
 
 .skills-container {
@@ -417,45 +406,36 @@ td {
   gap: var(--spacing-xs);
 }
 
-.skill-tag {
-  background: var(--color-background);
-  color: var(--color-text);
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  border: 1px solid var(--color-border);
-}
-
-.status-badge {
+.badge {
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 500;
-  text-transform: uppercase;
 }
 
-.status-badge.available {
-  background: rgba(34, 197, 94, 0.1);
-  color: rgb(34, 197, 94);
+.badge-info {
+  background: var(--color-info-light);
+  color: var(--color-info);
 }
 
-.status-badge.assigned {
-  background: rgba(59, 130, 246, 0.1);
-  color: rgb(59, 130, 246);
+.badge-available {
+  background: var(--color-success-light);
+  color: var(--color-success);
 }
 
-.status-badge.open {
-  background: rgba(245, 158, 11, 0.1);
-  color: rgb(245, 158, 11);
+.badge-assigned {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
 }
 
-.status-badge.leave {
-  background: rgba(156, 163, 175, 0.1);
-  color: rgb(156, 163, 175);
+.badge-open {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
 }
 
-.availability-cell {
-  min-width: 120px;
+.badge-leave {
+  background: var(--color-text-light);
+  color: var(--color-text-secondary);
 }
 
 .availability-info {
@@ -463,41 +443,16 @@ td {
   flex-direction: column;
 }
 
-.availability-text {
+.text-sm {
   font-size: 0.875rem;
-  color: var(--color-text);
-  opacity: 0.8;
 }
 
-.availability-text.available {
-  color: rgb(34, 197, 94);
-  opacity: 1;
+.text-success {
+  color: var(--color-success);
 }
 
-.availability-text.leave {
-  color: rgb(156, 163, 175);
-  opacity: 0.7;
-}
-
-.actions-cell {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.action-button {
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.action-button:hover {
-  background: var(--color-background-mute);
-  border-color: var(--color-text);
+.text-muted {
+  color: var(--color-text-secondary);
 }
 
 .modal-overlay {
@@ -506,52 +461,64 @@ td {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1000;
-  backdrop-filter: blur(2px);
 }
 
 .modal {
   background: var(--color-background);
-  border-radius: 8px;
+  border-radius: 12px;
   width: 100%;
   max-width: 600px;
   max-height: 90vh;
   overflow-y: auto;
   border: 1px solid var(--color-border);
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
 .modal-header {
-  padding: 1.5rem 1.5rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-xl);
   border-bottom: 1px solid var(--color-border);
 }
 
 .modal-header h2 {
   margin: 0;
   font-size: 1.25rem;
-  font-weight: 400;
-  color: var(--color-heading);
+  font-weight: 600;
+  color: var(--color-text);
 }
 
-.modal-accent {
-  width: 40px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--color-text), transparent);
-  margin-top: 0.5rem;
-  opacity: 0.4;
+.close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--spacing-sm);
+  color: var(--color-text-secondary);
+  border-radius: 6px;
+  transition: all 0.2s ease;
 }
 
-.modal-form {
-  padding: 1.5rem;
+.close-btn:hover {
+  background: var(--color-background-soft);
+  color: var(--color-text);
+}
+
+.modal-body {
+  padding: var(--spacing-xl);
 }
 
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--spacing-md);
+  gap: var(--spacing-lg);
 }
 
 .form-group {
@@ -560,18 +527,18 @@ td {
 
 .form-group label {
   display: block;
-  margin-bottom: 0.5rem;
-  color: var(--color-heading);
-  font-weight: 400;
+  margin-bottom: var(--spacing-sm);
+  color: var(--color-text);
+  font-weight: 500;
   font-size: 0.875rem;
 }
 
 .form-group input,
 .form-group select {
   width: 100%;
-  padding: 0.5rem;
+  padding: var(--spacing-md);
   border: 1px solid var(--color-border);
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--color-background);
   color: var(--color-text);
   transition: border-color 0.2s ease;
@@ -580,8 +547,9 @@ td {
 
 .form-group input:focus,
 .form-group select:focus {
-  border-color: var(--color-text);
+  border-color: var(--color-primary);
   outline: none;
+  box-shadow: 0 0 0 3px var(--color-primary-light);
 }
 
 .skills-preview {
@@ -596,40 +564,8 @@ td {
   justify-content: flex-end;
   gap: var(--spacing-md);
   margin-top: var(--spacing-xl);
-  padding-top: var(--spacing-md);
+  padding-top: var(--spacing-lg);
   border-top: 1px solid var(--color-border);
-}
-
-.submit-button,
-.cancel-button {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: 400;
-  transition: all 0.2s ease;
-  background: var(--color-background);
-}
-
-.submit-button {
-  color: var(--color-text);
-}
-
-.submit-button:hover {
-  background: var(--color-background-mute);
-}
-
-.submit-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.cancel-button {
-  color: var(--color-text);
-}
-
-.cancel-button:hover {
-  background: var(--color-background-mute);
 }
 
 @keyframes spin {
@@ -639,7 +575,7 @@ td {
 }
 
 @media (max-width: 768px) {
-  .view-section {
+  .page-container {
     padding: var(--spacing-md);
   }
 
@@ -652,8 +588,8 @@ td {
     max-width: none;
   }
 
-  .actions-cell {
-    flex-direction: column;
+  .table td {
+    padding: var(--spacing-md);
   }
 
   .skills-container {

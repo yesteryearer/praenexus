@@ -33,12 +33,10 @@ class AuthenticationService {
   }
 
   private initializeAuthState(): void {
-    const storedUser = localStorage.getItem('user')
-    if (storedUser) {
-      this.authState.value = {
-        user: JSON.parse(storedUser),
-        isAuthenticated: true,
-      }
+    localStorage.removeItem('user')
+    this.authState.value = {
+      user: null,
+      isAuthenticated: false,
     }
   }
 

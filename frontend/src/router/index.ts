@@ -1,10 +1,16 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import LoginView from '../views/LoginView.vue'
+import { authService } from '@/services/AuthenticationService'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    {
+      path: '/',
+      redirect: '/login',
+      meta: { requiresAuth: false },
+    },
     {
       path: '/login',
       name: 'login',
@@ -12,7 +18,7 @@ const router = createRouter({
       meta: { requiresAuth: false },
     },
     {
-      path: '/',
+      path: '/home',
       name: 'home',
       component: HomeView,
       meta: { requiresAuth: true },
@@ -65,18 +71,24 @@ const router = createRouter({
   ],
 })
 
-const isAuthenticated = () => {
-  // TODO: Implement actual authentication check
-  // For now, we'll use localStorage to simulate authentication
-  return localStorage.getItem('isAuthenticated') === 'true'
-}
-
 router.beforeEach((to, from, next) => {
-  if (to.meta.requiresAuth && !isAuthenticated()) {
+  console.log('Navigation started:', {
+    to: to.path,
+    from: from.path,
+    requiresAuth: to.meta.requiresAuth,
+  })
+
+  const isAuthenticated = authService.isUserAuthenticated()
+  console.log('Authentication state:', { isAuthenticated })
+
+  if (to.meta.requiresAuth && !isAuthenticated) {
+    console.log('Redirecting to login: Authentication required but user not authenticated')
     next('/login')
-  } else if (to.path === '/login' && isAuthenticated()) {
-    next('/')
+  } else if (to.path === '/login' && isAuthenticated) {
+    console.log('Redirecting to home: User already authenticated')
+    next('/home')
   } else {
+    console.log('Proceeding with navigation')
     next()
   }
 })

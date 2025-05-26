@@ -108,7 +108,7 @@ const handleSubmit = async () => {
       confirmPassword.value = ''
     } else {
       await authService.login(email.value, password.value)
-      router.push('/')
+      router.push('/home')
     }
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Authentication failed'
@@ -120,17 +120,19 @@ const handleSubmit = async () => {
 
 <style scoped>
 .auth-container {
-  height: 100vh;
-  width: 100%;
+  min-height: 100vh;
+  width: 100vw;
   display: flex;
   align-items: center;
   justify-content: center;
   background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
   padding: var(--spacing-md);
-  overflow: hidden;
+  overflow: auto;
   position: fixed;
   top: 0;
   left: 0;
+  right: 0;
+  bottom: 0;
 }
 
 .auth-content {
@@ -139,8 +141,10 @@ const handleSubmit = async () => {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xl);
-  transform: scale(calc(100vh / 900));
-  transform-origin: center;
+  padding: var(--spacing-md);
+  margin: auto;
+  position: relative;
+  z-index: 1;
 }
 
 .logo-container {
@@ -161,6 +165,10 @@ const handleSubmit = async () => {
 
 .auth-card {
   padding: var(--spacing-xl);
+  width: 100%;
+  background: var(--color-background);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-md);
 }
 
 .form-toggle {
