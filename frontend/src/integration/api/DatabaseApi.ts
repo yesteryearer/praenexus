@@ -1,3 +1,5 @@
+import axios from 'axios'
+
 interface QueryResult<T = unknown> {
   rows: T[]
   rowCount: number
@@ -5,29 +7,64 @@ interface QueryResult<T = unknown> {
 }
 
 export class DatabaseApi {
-  constructor(private readonly baseUrl: string) {}
+  constructor(private readonly baseUrl: string) {
+    console.log('[DatabaseApi] Initialized with baseUrl:', baseUrl)
+  }
 
   async query<T = unknown>(text: string, params: unknown[] = []): Promise<QueryResult<T>> {
-    const response = await fetch(`${this.baseUrl}/query`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ text, params }),
-    })
+    console.log('[DatabaseApi] Making query request to:', '/api/query')
+    console.log('[DatabaseApi] Query text:', text)
+    console.log('[DatabaseApi] Query params:', params)
 
-    if (!response.ok) {
-      throw new Error(`Database query failed: ${response.statusText}`)
+    try {
+      const response = await axios.post('/api/query', { text, params })
+      console.log('[DatabaseApi] Query response:', response.status, response.statusText)
+      return response.data
+    } catch (error) {
+      console.error('[DatabaseApi] Query error:', error)
+      if (axios.isAxiosError(error)) {
+        console.error('[DatabaseApi] Error details:', {
+          message: error.message,
+          code: error.code,
+          config: {
+            url: error.config?.url,
+            method: error.config?.method,
+            baseURL: error.config?.baseURL,
+            headers: error.config?.headers,
+          },
+          response: error.response
+            ? {
+                status: error.response.status,
+                statusText: error.response.statusText,
+                data: error.response.data,
+              }
+            : 'No response',
+        })
+      }
+      throw error
     }
-
-    return response.json()
   }
 
   async checkHealth(): Promise<{ status: string; dbConnected: boolean }> {
-    const response = await fetch(`${this.baseUrl}/health`)
-    if (!response.ok) {
-      throw new Error(`Health check failed: ${response.statusText}`)
+    console.log('[DatabaseApi] Checking health at:', '/api/health')
+    try {
+      const response = await axios.get('/api/health')
+      console.log('[DatabaseApi] Health check response:', response.status, response.statusText)
+      return response.data
+    } catch (error) {
+      console.error('[DatabaseApi] Health check error:', error)
+      if (axios.isAxiosError(error)) {
+        console.error('[DatabaseApi] Health check error details:', {
+          message: error.message,
+          code: error.code,
+          config: {
+            url: error.config?.url,
+            method: error.config?.method,
+            baseURL: error.config?.baseURL,
+          },
+        })
+      }
+      throw error
     }
-    return response.json()
   }
 }
