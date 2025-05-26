@@ -1,4 +1,8 @@
-import type { QueryResult } from '../database/types'
+interface QueryResult<T = unknown> {
+  rows: T[]
+  rowCount: number
+  command: string
+}
 
 export class DatabaseApi {
   constructor(private readonly baseUrl: string) {}

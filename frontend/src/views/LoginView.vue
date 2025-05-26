@@ -9,7 +9,7 @@
           width="248"
           height="251"
         />
-        <h1 class="heading-1">Prae<span class="orange">nexus</span></h1>
+        <h1 class="heading-1"><span class="blue">Prae</span><span class="orange">nexus</span></h1>
       </div>
 
       <div class="auth-card card">
@@ -27,6 +27,9 @@
         </h2>
 
         <form @submit.prevent="handleSubmit" class="login-form">
+          <div v-if="error" class="error-message">
+            {{ error }}
+          </div>
           <div class="form-group">
             <label for="email" class="form-label">Email address</label>
             <input
@@ -37,6 +40,7 @@
               required
               class="form-input"
               placeholder="Enter your email"
+              :disabled="isLoading"
             />
           </div>
           <div class="form-group">
@@ -49,6 +53,7 @@
               required
               class="form-input"
               placeholder="Enter your password"
+              :disabled="isLoading"
             />
           </div>
           <div v-if="isRegister" class="form-group">
@@ -61,10 +66,11 @@
               required
               class="form-input"
               placeholder="Confirm your password"
+              :disabled="isLoading"
             />
           </div>
-          <button type="submit" class="btn btn-primary">
-            {{ isRegister ? 'Create Account' : 'Sign in' }}
+          <button type="submit" class="btn btn-primary" :disabled="isLoading">
+            {{ isLoading ? 'Processing...' : isRegister ? 'Create Account' : 'Sign in' }}
           </button>
         </form>
       </div>
@@ -75,25 +81,39 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { authService } from '@/services/AuthenticationService'
 
 const router = useRouter()
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 const isRegister = ref(false)
+const isLoading = ref(false)
+const error = ref('')
 
 const handleSubmit = async () => {
   try {
+    error.value = ''
+    isLoading.value = true
+
     if (isRegister.value) {
       if (password.value !== confirmPassword.value) {
-        alert('Passwords do not match')
+        error.value = 'Passwords do not match'
         return
       }
+      await authService.register(email.value, password.value, email.value.split('@')[0])
+      isRegister.value = false
+      email.value = ''
+      password.value = ''
+      confirmPassword.value = ''
+    } else {
+      await authService.login(email.value, password.value)
+      router.push('/')
     }
-    localStorage.setItem('isAuthenticated', 'true')
-    router.push('/')
-  } catch (error) {
-    console.error('Authentication failed:', error)
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Authentication failed'
+  } finally {
+    isLoading.value = false
   }
 }
 </script>
@@ -179,5 +199,24 @@ const handleSubmit = async () => {
   .login-form {
     gap: var(--spacing-sm);
   }
+}
+
+.error-message {
+  background-color: var(--color-error-bg);
+  color: var(--color-error);
+  padding: var(--spacing-sm);
+  border-radius: var(--border-radius);
+  margin-bottom: var(--spacing-md);
+  font-size: 0.9em;
+}
+
+.btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.form-input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 </style>

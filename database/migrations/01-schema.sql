@@ -19,6 +19,7 @@ CREATE TABLE users (
     status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended', 'banned')),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP WITH TIME ZONE,
     last_login_at TIMESTAMP WITH TIME ZONE,
     login_count INTEGER DEFAULT 0,
     failed_login_attempts INTEGER DEFAULT 0,
@@ -36,6 +37,7 @@ CREATE TABLE clients (
     status VARCHAR(50) DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'suspended')),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP WITH TIME ZONE,
     total_projects_count INTEGER DEFAULT 0,
     active_projects_count INTEGER DEFAULT 0
 );
@@ -45,6 +47,7 @@ CREATE TABLE teams (
     name VARCHAR(255) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP WITH TIME ZONE,
     active_member_count INTEGER DEFAULT 0,
     total_projects_count INTEGER DEFAULT 0
 );
@@ -60,6 +63,7 @@ CREATE TABLE employees (
     active BOOLEAN DEFAULT true,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP WITH TIME ZONE,
     hire_date DATE DEFAULT CURRENT_DATE,
     leave_date DATE,
     total_projects_completed INTEGER DEFAULT 0,
@@ -86,6 +90,7 @@ CREATE TABLE projects (
     priority VARCHAR(20) DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high', 'critical')),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP WITH TIME ZONE,
     completed_at TIMESTAMP WITH TIME ZONE,
     days_overdue INTEGER DEFAULT 0
 );
@@ -151,6 +156,19 @@ CREATE INDEX idx_team_members_team_id ON team_members(team_id);
 CREATE INDEX idx_team_members_employee_id ON team_members(employee_id);
 CREATE INDEX idx_project_employees_project_id ON project_employees(project_id);
 CREATE INDEX idx_project_employees_employee_id ON project_employees(employee_id);
+CREATE INDEX idx_users_deleted_at ON users(deleted_at);
+CREATE INDEX idx_clients_deleted_at ON clients(deleted_at);
+CREATE INDEX idx_teams_deleted_at ON teams(deleted_at);
+CREATE INDEX idx_employees_deleted_at ON employees(deleted_at);
+CREATE INDEX idx_projects_deleted_at ON projects(deleted_at);
+CREATE INDEX idx_users_active ON users(status) WHERE deleted_at IS NULL;
+CREATE INDEX idx_clients_active ON clients(status) WHERE deleted_at IS NULL;
+CREATE INDEX idx_teams_active ON teams(id) WHERE deleted_at IS NULL;
+CREATE INDEX idx_employees_active_status ON employees(status) WHERE active = true AND deleted_at IS NULL;
+CREATE INDEX idx_projects_active_status ON projects(status) WHERE active = true AND deleted_at IS NULL;
+CREATE INDEX idx_projects_dates_status ON projects(start_date, end_date, status) WHERE active = true AND deleted_at IS NULL;
+CREATE INDEX idx_employees_hire_leave ON employees(hire_date, leave_date) WHERE active = true AND deleted_at IS NULL;
+CREATE INDEX idx_project_employees_active ON project_employees(project_id, employee_id) WHERE is_active = true;
 
 ALTER TABLE projects ADD CONSTRAINT fk_projects_client FOREIGN KEY (client_id) REFERENCES clients(id);
 ALTER TABLE projects ADD CONSTRAINT fk_projects_team FOREIGN KEY (team_id) REFERENCES teams(id);
@@ -291,3 +309,106 @@ SELECT
 FROM clients c
 LEFT JOIN projects p ON c.id = p.client_id
 GROUP BY c.id, c.name, c.industry, c.status;
+
+CREATE OR REPLACE FUNCTION soft_delete()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.deleted_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ LANGUAGE 'plpgsql';
+
+CREATE TRIGGER soft_delete_users BEFORE UPDATE ON users
+    FOR EACH ROW WHEN (NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL)
+    EXECUTE FUNCTION soft_delete();
+
+CREATE TRIGGER soft_delete_clients BEFORE UPDATE ON clients
+    FOR EACH ROW WHEN (NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL)
+    EXECUTE FUNCTION soft_delete();
+
+CREATE TRIGGER soft_delete_teams BEFORE UPDATE ON teams
+    FOR EACH ROW WHEN (NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL)
+    EXECUTE FUNCTION soft_delete();
+
+CREATE TRIGGER soft_delete_employees BEFORE UPDATE ON employees
+    FOR EACH ROW WHEN (NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL)
+    EXECUTE FUNCTION soft_delete();
+
+CREATE TRIGGER soft_delete_projects BEFORE UPDATE ON projects
+    FOR EACH ROW WHEN (NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL)
+    EXECUTE FUNCTION soft_delete();
+
+CREATE OR REPLACE FUNCTION calculate_project_overdue_days()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.end_date IS NOT NULL AND NEW.end_date < CURRENT_DATE AND NEW.status NOT IN ('completed', 'cancelled') THEN
+        NEW.days_overdue = CURRENT_DATE - NEW.end_date;
+    ELSE
+        NEW.days_overdue = 0;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE 'plpgsql';
+
+CREATE TRIGGER update_project_overdue_days
+    BEFORE INSERT OR UPDATE ON projects
+    FOR EACH ROW
+    EXECUTE FUNCTION calculate_project_overdue_days();
+
+CREATE OR REPLACE FUNCTION update_employee_project_counts()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        UPDATE employees
+        SET current_project_count = current_project_count + 1
+        WHERE id = NEW.employee_id;
+    ELSIF TG_OP = 'DELETE' THEN
+        UPDATE employees
+        SET current_project_count = current_project_count - 1
+        WHERE id = OLD.employee_id;
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE 'plpgsql';
+
+CREATE TRIGGER update_employee_project_counts_trigger
+    AFTER INSERT OR DELETE ON project_employees
+    FOR EACH ROW
+    EXECUTE FUNCTION update_employee_project_counts();
+
+CREATE OR REPLACE FUNCTION validate_project_dates()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.end_date IS NOT NULL AND NEW.start_date > NEW.end_date THEN
+        RAISE EXCEPTION 'Project end date cannot be before start date';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE 'plpgsql';
+
+CREATE TRIGGER validate_project_dates_trigger
+    BEFORE INSERT OR UPDATE ON projects
+    FOR EACH ROW
+    EXECUTE FUNCTION validate_project_dates();
+
+CREATE OR REPLACE FUNCTION get_employee_utilization(employee_id UUID)
+RETURNS TABLE (
+    total_allocation DECIMAL,
+    active_projects INTEGER,
+    current_clients TEXT[]
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        COALESCE(SUM(pe.allocation_percentage), 0),
+        COUNT(DISTINCT pe.project_id) FILTER (WHERE pe.is_active = true),
+        ARRAY_AGG(DISTINCT c.name) FILTER (WHERE pe.is_active = true)
+    FROM project_employees pe
+    JOIN projects p ON pe.project_id = p.id
+    JOIN clients c ON p.client_id = c.id
+    WHERE pe.employee_id = employee_id
+    AND pe.is_active = true
+    AND p.active = true
+    AND p.deleted_at IS NULL;
+END;
+$$ LANGUAGE 'plpgsql';

@@ -1,26 +1,52 @@
-import { fileURLToPath, URL } from 'node:url'
+import { fileURLToPath } from 'node:url'
+import path from 'path'
 
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import vueDevTools from 'vite-plugin-vue-devtools'
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [vue(), vueDevTools()],
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const apiUrl = env.VITE_API_URL || 'http://praenexus-backend:3001';
+
+  console.log(`[VITE_CONFIG] Running in mode: ${mode}`);
+  console.log(`[VITE_CONFIG] VITE_API_URL from environment: ${env.VITE_API_URL}`);
+  console.log(`[VITE_CONFIG] Effective API URL for proxy target: ${apiUrl}`);
+
+  const proxyConfig = {
+    '/api': {
+      target: apiUrl,
+      changeOrigin: true,
+      secure: false,
+      configure: (proxy: any, _options: any) => {
+        proxy.on('error', (err: any, _req: any, _res: any) => {
+          console.error('[VITE_PROXY_ERROR] Proxy error:', err);
+        });
+        proxy.on('proxyReq', (proxyReq: any, req: any, _res: any) => {
+          console.log(`[VITE_PROXY_REQ] Sending request: ${req.method} ${req.url} to -> ${proxyReq.host}${proxyReq.path}`);
+        });
+        proxy.on('proxyRes', (proxyRes: any, req: any, _res: any) => {
+          console.log(`[VITE_PROXY_RES] Received response: ${proxyRes.statusCode} for ${req.url}`);
+        });
+      }
     },
-  },
-  server: {
-    host: '0.0.0.0',
-    port: 3000,
-    proxy: {
-      '/api': {
-        target: process.env.VITE_API_URL || 'http://localhost:3001',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
+  };
+
+  console.log('[VITE_CONFIG] Full proxy configuration:', JSON.stringify(proxyConfig, null, 2));
+
+  return {
+    plugins: [vue()],
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, './src'),
       },
     },
-  },
-})
+    server: {
+      host: '0.0.0.0',
+      port: 3000,
+      proxy: proxyConfig,
+    },
+  };
+});

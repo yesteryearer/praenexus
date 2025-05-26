@@ -1,5 +1,4 @@
-import { Pool } from 'pg'
-import type { PoolClient } from 'pg'
+const { Pool } = require('pg')
 import type { PostgresConfig, QueryResult } from './types'
 
 export interface PostgresAdapter {
@@ -11,7 +10,7 @@ export interface PostgresAdapter {
 }
 
 export class PostgresAdapterImpl implements PostgresAdapter {
-  private pool: Pool
+  private pool: any
   private isConnectedState = false
 
   constructor(private readonly config: PostgresConfig) {

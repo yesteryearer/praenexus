@@ -1,5 +1,5 @@
 #!/bin/bash
 
-echo "Starting Docker application..."
-open -a Docker &
-echo "Docker application launched"
+echo "Starting Docker daemon..."
+open -a Docker
+echo "Docker daemon starting in background"
