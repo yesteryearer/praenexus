@@ -2,11 +2,17 @@
 import { RouterLink, RouterView } from 'vue-router'
 import HelloWorld from './components/FrontPage.vue'
 import '@/assets/styles/shared.css'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+const isAuthenticated = computed(() => localStorage.getItem('isAuthenticated') === 'true')
+const showHeader = computed(() => isAuthenticated.value && route.path !== '/login')
 </script>
 
 <template>
   <div class="app-container">
-    <header>
+    <header v-if="showHeader">
       <img
         alt="Praelexis logo"
         class="logo"
@@ -33,7 +39,7 @@ import '@/assets/styles/shared.css'
       </div>
     </header>
 
-    <main class="main-content view-container">
+    <main :class="['main-content', { 'full-width': !showHeader }]">
       <RouterView />
     </main>
   </div>
@@ -216,5 +222,15 @@ nav a.router-link-exact-active {
     padding: 0.5rem 0.75rem;
     font-size: 0.9rem;
   }
+}
+
+.main-content.full-width {
+  width: 100vw;
+  margin-left: 0;
+  padding: 2rem;
+}
+
+.main-content.full-width > * {
+  max-width: min(800px, calc(100vw - 4rem));
 }
 </style>
