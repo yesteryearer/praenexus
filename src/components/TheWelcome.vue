@@ -147,33 +147,6 @@ import SupportIcon from './icons/IconSupport.vue'
   color: rgb(59, 130, 246);
 }
 
-.divider-line {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(204, 88, 40, 0.2) 20%,
-    rgba(204, 88, 40, 0.6) 50%,
-    rgba(204, 88, 40, 0.2) 80%,
-    transparent 100%
-  );
-  margin: 0.5rem 0;
-  position: relative;
-}
-
-.divider-line::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 4px;
-  height: 4px;
-  background: rgb(204, 88, 40);
-  border-radius: 50%;
-  opacity: 0.8;
-}
-
 @media (min-width: 768px) {
   .welcome-container {
     padding: 1.5rem 2rem 4rem;

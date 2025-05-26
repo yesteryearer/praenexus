@@ -43,16 +43,18 @@ import '@/assets/styles/shared.css'
 .app-container {
   display: flex;
   position: relative;
+  min-height: 100vh;
 }
 
 header {
   line-height: 1.5;
   width: 280px;
-  padding: 2rem;
+  padding: 1.5rem;
   border-right: 1px solid var(--color-border);
   position: fixed;
   left: 0;
   top: 0;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   background: var(--color-background);
@@ -60,25 +62,27 @@ header {
 }
 
 .main-content {
-  width: 100%;
-  padding: 2rem;
-  margin-left: calc(clamp(180px, 20vw, 280px) + 2rem);
+  width: calc(100vw - 280px);
+  padding: 2rem 4rem;
+  margin-left: 280px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  min-height: 100vh;
+  max-width: none;
 }
 
 .main-content > * {
   width: 100%;
-  max-width: none;
+  max-width: min(1400px, calc(100vw - 360px));
 }
 
 .logo {
   display: block;
-  margin: 0 0 2rem 0;
+  margin: 0 0 1.5rem 0;
   max-width: 100%;
   height: auto;
-  max-height: 15vh;
+  max-height: 12vh;
   object-fit: contain;
 }
 
@@ -130,7 +134,7 @@ nav a.router-link-exact-active {
   }
 
   .logo {
-    margin: 0 0 2rem 0;
+    margin: 0 0 1.5rem 0;
   }
 
   header .wrapper {
@@ -147,13 +151,21 @@ nav a.router-link-exact-active {
 
 @media (max-width: 1600px) {
   .main-content {
-    padding: 2rem;
+    padding: 2rem 3rem;
+  }
+
+  .main-content > * {
+    max-width: min(1200px, calc(100vw - 340px));
   }
 }
 
 @media (max-width: 1200px) {
   .main-content {
-    padding: 2rem;
+    padding: 1.5rem 2rem;
+  }
+
+  .main-content > * {
+    max-width: min(1000px, calc(100vw - 320px));
   }
 }
 
@@ -165,18 +177,25 @@ nav a.router-link-exact-active {
   header {
     position: relative;
     width: 100%;
+    height: auto;
     border-right: none;
     border-bottom: 1px solid var(--color-border);
+    padding: 1rem;
   }
 
   .main-content {
     width: 100%;
     margin-left: 0;
-    padding: 1.5rem;
+    padding: 1rem;
+  }
+
+  .main-content > * {
+    max-width: 100%;
   }
 
   .logo {
-    max-height: 10vh;
+    max-height: 8vh;
+    margin: 0 0 1rem 0;
   }
 
   .wrapper {
@@ -184,7 +203,7 @@ nav a.router-link-exact-active {
   }
 
   nav {
-    margin-top: 2rem;
+    margin-top: 1.5rem;
   }
 
   .nav-links {

@@ -2,11 +2,13 @@
   <div class="support">
     <TitleBar title="Support" subtitle="opheleia" />
     <div class="content">
-      <p>
+      <p class="centered-text">
         Help us evolve this metatool into something extraordinary. Share your insights at
         <a href="mailto:rocco@praelexis.com">rocco@praelexis.com</a>, or fuel our mission with a
         <a href="https://buymeacoffee.com/roccozie" target="_blank">coffee contribution</a>.
       </p>
+      <br />
+      <div class="divider-line"></div>
       <img src="@/assets/snufkin-chillin.jpg" alt="Snufkin chilling" class="snufkin-image" />
     </div>
   </div>
@@ -26,6 +28,10 @@ import TitleBar from '@/components/TitleBar.vue'
 .content {
   margin-top: 2rem;
   line-height: 1.6;
+}
+
+.centered-text {
+  text-align: center;
 }
 
 a {

@@ -1,78 +1,94 @@
 <template>
-  <div class="craftspeople">
+  <div class="view-section">
     <TitleBar title="Craftspeople" subtitle="demopolis" />
 
-    <div class="actions">
-      <button @click="showAddModal = true" class="add-button">
-        <span class="button-text">Add Craftsperson</span>
-      </button>
-    </div>
-
-    <div class="list-container" v-if="!loading">
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Title</th>
-              <th>Skills</th>
-              <th>Status</th>
-              <th>Availability</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="craftsperson in craftspeople" :key="craftsperson.id" class="table-row">
-              <td class="name-cell">{{ craftsperson.name }} {{ craftsperson.surname }}</td>
-              <td class="title-cell">{{ craftsperson.title }}</td>
-              <td class="skills-cell">
-                <div class="skills-container">
-                  <span v-for="skill in craftsperson.skills" :key="skill" class="skill-tag">{{
-                    skill
-                  }}</span>
-                </div>
-              </td>
-              <td>
-                <span :class="['status-badge', craftsperson.status.toLowerCase()]">
-                  {{ craftsperson.status }}
-                </span>
-              </td>
-              <td class="availability-cell">
-                <div class="availability-info">
-                  <span
-                    v-if="craftsperson.status === 'assigned' && craftsperson.assigned_until"
-                    class="availability-text"
-                  >
-                    Until {{ formatDate(craftsperson.assigned_until) }}
-                  </span>
-                  <span
-                    v-else-if="craftsperson.status === 'available'"
-                    class="availability-text available"
-                  >
-                    Available now
-                  </span>
-                  <span v-else-if="craftsperson.status === 'leave'" class="availability-text leave">
-                    On leave
-                  </span>
-                  <span v-else class="availability-text"> Status pending </span>
-                </div>
-              </td>
-              <td class="actions-cell">
-                <button @click="editCraftsperson(craftsperson)" class="action-button edit">
-                  Edit
-                </button>
-                <button @click="removeCraftsperson(craftsperson.id)" class="action-button delete">
-                  Remove
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+    <div class="view-card">
+      <div class="actions">
+        <button @click="showAddModal = true" class="add-craftsperson-button">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add Craftsperson</span>
+        </button>
       </div>
-    </div>
 
-    <div v-else class="loading-container">
-      <div class="loading-spinner"></div>
+      <div class="list-container" v-if="!loading">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Title</th>
+                <th>Skills</th>
+                <th>Status</th>
+                <th>Availability</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="craftsperson in craftspeople" :key="craftsperson.id" class="table-row">
+                <td class="name-cell">{{ craftsperson.name }} {{ craftsperson.surname }}</td>
+                <td class="title-cell">{{ craftsperson.title }}</td>
+                <td class="skills-cell">
+                  <div class="skills-container">
+                    <span v-for="skill in craftsperson.skills" :key="skill" class="skill-tag">{{
+                      skill
+                    }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span :class="['status-badge', craftsperson.status.toLowerCase()]">
+                    {{ craftsperson.status }}
+                  </span>
+                </td>
+                <td class="availability-cell">
+                  <div class="availability-info">
+                    <span
+                      v-if="craftsperson.status === 'assigned' && craftsperson.assigned_until"
+                      class="availability-text"
+                    >
+                      Until {{ formatDate(craftsperson.assigned_until) }}
+                    </span>
+                    <span
+                      v-else-if="craftsperson.status === 'available'"
+                      class="availability-text available"
+                    >
+                      Available now
+                    </span>
+                    <span v-else-if="craftsperson.status === 'leave'" class="availability-text leave">
+                      On leave
+                    </span>
+                    <span v-else class="availability-text"> Status pending </span>
+                  </div>
+                </td>
+                <td class="actions-cell">
+                  <button @click="editCraftsperson(craftsperson)" class="action-button edit">
+                    Edit
+                  </button>
+                  <button @click="removeCraftsperson(craftsperson.id)" class="action-button delete">
+                    Remove
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div v-else class="loading-container">
+        <div class="loading-spinner"></div>
+      </div>
     </div>
 
     <div v-if="showAddModal" class="modal-overlay" @click="closeModal">
@@ -255,73 +271,51 @@ const closeModal = () => {
 </script>
 
 <style scoped>
-.craftspeople {
+.view-section {
   padding: 2rem;
-  color: var(--color-text);
   min-height: 100vh;
+  background: transparent;
+}
+
+.view-card {
   background: var(--color-background);
-}
-
-.header {
-  margin-bottom: 3rem;
-  position: relative;
-}
-
-.header h1 {
-  font-size: 2.5rem;
-  font-weight: 300;
-  color: var(--color-heading);
-  margin: 0;
-  letter-spacing: -0.02em;
-}
-
-.header-accent {
-  width: 60px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--color-text), transparent);
-  margin-top: 0.5rem;
-  opacity: 0.4;
-}
-
-.ethos {
-  font-size: clamp(0.875rem, 2vw, 1rem);
-  color: var(--color-text);
-  opacity: 0.6;
-  text-align: center;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  margin: 0;
-  font-weight: 400;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  overflow: hidden;
 }
 
 .actions {
-  margin-bottom: 2rem;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
 }
 
-.add-button {
-  display: flex;
+.add-craftsperson-button {
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
+  padding: 0.75rem 1rem;
   background: var(--color-background-soft);
   border: 1px solid var(--color-border);
   border-radius: 8px;
-  color: var(--color-heading);
-  font-size: 0.95rem;
+  color: var(--color-text);
+  font-size: 0.875rem;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
 }
 
-.add-button:hover {
+.add-craftsperson-button:hover {
   background: var(--color-background);
-  transform: translateY(-2px);
+  border-color: var(--color-text);
+}
+
+.add-craftsperson-button svg {
+  width: 16px;
+  height: 16px;
 }
 
 .list-container {
-  background: var(--color-background-soft);
-  border-radius: 8px;
   overflow: hidden;
-  border: 1px solid var(--color-border);
 }
 
 .loading-container {
@@ -340,12 +334,6 @@ const closeModal = () => {
   animation: spin 1s linear infinite;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .table-wrapper {
   overflow-x: auto;
 }
@@ -357,40 +345,38 @@ table {
 
 th {
   background: var(--color-background-mute);
-  padding: 1rem;
+  padding: 1rem 1.5rem;
   text-align: left;
   font-weight: 500;
-  color: var(--color-heading);
+  color: var(--color-text);
   font-size: 0.875rem;
   border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
 }
 
 .table-row {
   border-bottom: 1px solid var(--color-border);
+  transition: background-color 0.2s ease;
 }
 
 .table-row:hover {
-  background: var(--color-background);
-}
-
-.table-row:hover .title-cell {
-  font-weight: 600;
+  background: var(--color-background-mute);
 }
 
 td {
-  padding: 1rem;
+  padding: 1rem 1.5rem;
   vertical-align: middle;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .name-cell {
-  font-weight: 400;
-  color: var(--color-heading);
+  font-weight: 500;
+  color: var(--color-text);
 }
 
 .title-cell {
   color: var(--color-text);
   opacity: 0.8;
-  transition: font-weight 0.2s ease;
 }
 
 .skills-container {
@@ -403,16 +389,17 @@ td {
   background: var(--color-background);
   color: var(--color-text);
   padding: 0.25rem 0.5rem;
-  border-radius: 2px;
+  border-radius: 4px;
   font-size: 0.75rem;
   border: 1px solid var(--color-border);
 }
 
 .status-badge {
   padding: 0.25rem 0.5rem;
-  border-radius: 2px;
+  border-radius: 4px;
   font-size: 0.75rem;
-  font-weight: 400;
+  font-weight: 500;
+  text-transform: uppercase;
 }
 
 .status-badge.available {
@@ -466,26 +453,19 @@ td {
 }
 
 .action-button {
-  padding: 0.75rem 1.25rem;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  margin-right: 0.5rem;
-  background: var(--color-background-soft);
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  background: var(--color-background);
   border: 1px solid var(--color-border);
-  transition: all 0.3s ease;
-}
-
-.action-button.edit {
-  color: var(--color-heading);
-}
-
-.action-button.delete {
   color: var(--color-text);
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .action-button:hover {
-  background: var(--color-background);
-  transform: translateY(-2px);
+  background: var(--color-background-mute);
+  border-color: var(--color-text);
 }
 
 .modal-overlay {
@@ -620,13 +600,15 @@ td {
   background: var(--color-background-mute);
 }
 
-@media (max-width: 768px) {
-  .craftspeople {
-    padding: 1rem;
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
+}
 
-  .header h1 {
-    font-size: 2rem;
+@media (max-width: 768px) {
+  .view-section {
+    padding: 1rem;
   }
 
   .form-row {

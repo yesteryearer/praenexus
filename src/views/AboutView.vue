@@ -9,12 +9,14 @@
         intellectual curiosity and technical mastery.
         <br />
         <br />
-        <em>Praelexis crafts responsible AI for a sustainable future.</em>
+        <div style="text-align: center;">
+          <em>Praelexis crafts responsible AI for a sustainable future.</em>
+        </div>
       </h1>
     </div>
 
     <div class="etymology">
-      <h2>Etymology</h2>
+      <h2 style="text-align: center;">Etymology</h2>
 
       <div class="etymology-card">
         <div class="word">
@@ -29,6 +31,10 @@
           <p class="origin">Origin: from Latin.</p>
         </div>
       </div>
+
+      <br />
+      <div class="divider-line"></div>
+      <br />
 
       <div class="etymology-grid">
         <div class="etymology-card">
@@ -76,41 +82,46 @@
 
       <div class="values-container">
         <div class="value-card">
-          <div class="value-number">01</div>
+          <img
+            src="@/assets/collaborative-learning.gif"
+            alt="Collaborative Learning"
+            class="value-gif"
+          />
           <div class="value-content">
             <h3>Collaborative Learning</h3>
             <div class="value-divider"></div>
             <p>
-              We approach every challenge with curiosity and humility. Our team learns with and from
-              each other and our clients.
+              We listen first. Learn together. Every voice teaches, every challenge opens new paths forward.
             </p>
           </div>
         </div>
 
-        <div class="value-spacer"></div>
-
         <div class="value-card">
-          <div class="value-number">02</div>
+          <img
+            src="@/assets/createive-craftmanship.gif"
+            alt="Creative Craftsmanship"
+            class="value-gif"
+          />
           <div class="value-content">
             <h3>Creative Craftsmanship</h3>
             <div class="value-divider"></div>
             <p>
-              We care deeply about the quality of what we build. We bring both creativity and
-              precision to the work.
+              What we build matters. We choose quality over speed, thoughtfulness over ease. Each detail serves a purpose.
             </p>
           </div>
         </div>
 
-        <div class="value-spacer"></div>
-
         <div class="value-card">
-          <div class="value-number">03</div>
+          <img
+            src="@/assets/distributed-leadership.gif"
+            alt="Trustworthy Leadership"
+            class="value-gif"
+          />
           <div class="value-content">
-            <h3>Trustworthy Leadership</h3>
+            <h3>Distributed Leadership</h3>
             <div class="value-divider"></div>
             <p>
-              We take our role as experts, as advisors, and as partners seriously. That means being
-              honest, thoughtful, and accountable in everything we do.
+              Trust is earned through honesty. We speak truth, act with intention, and stand behind our work.
             </p>
           </div>
         </div>
@@ -160,7 +171,7 @@ import TitleBar from '@/components/TitleBar.vue'
 }
 
 .hero h1 {
-  font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
   line-height: 1.8;
   font-weight: 300;
   color: var(--color-heading);
@@ -256,13 +267,20 @@ import TitleBar from '@/components/TitleBar.vue'
 }
 
 .nexus {
-  color: rgb(204, 88, 40);
+  color: rgb(150, 70, 35);
   font-weight: 400;
+  transition: color 0.3s ease;
 }
 
 .lexis {
-  color: rgb(204, 88, 40);
+  color: rgb(150, 70, 35);
   font-weight: 400;
+  transition: color 0.3s ease;
+}
+
+.etymology-card:hover .nexus,
+.etymology-card:hover .lexis {
+  color: rgb(204, 88, 40);
 }
 
 .meaning {
@@ -311,6 +329,7 @@ import TitleBar from '@/components/TitleBar.vue'
   display: flex;
   flex-direction: column;
   gap: 0;
+  align-items: center;
 }
 
 .value-card {
@@ -320,26 +339,34 @@ import TitleBar from '@/components/TitleBar.vue'
   padding: 4vh 0;
   position: relative;
   transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  max-width: 600px;
 }
 
 .value-card:hover {
   transform: translateX(1rem);
 }
 
-.value-card:hover .value-number {
-  color: rgb(20, 73, 131);
-  transform: scale(1.1);
+.value-card:hover .value-gif {
+  transform: scale(1.04);
+  filter: hue-rotate(30deg) saturate(1.3) brightness(1.1);
 }
 
-.value-number {
-  font-size: clamp(2.5rem, 5vw, 3.5rem);
-  font-weight: 100;
-  color: var(--color-text);
-  opacity: 0.15;
-  line-height: 1;
-  min-width: 4rem;
-  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+.value-gif {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-right: 2.5rem;
+  margin-left: 0.5rem;
+  align-self: flex-start;
+  transition: all 0.3s ease;
+  background: transparent;
+  box-shadow: none;
+  filter: hue-rotate(200deg) saturate(0.7) brightness(0.55);
+}
+
+.value-gif:hover {
+  filter: hue-rotate(20deg) saturate(1.2) brightness(0.8);
 }
 
 .value-content {
@@ -498,15 +525,10 @@ import TitleBar from '@/components/TitleBar.vue'
     transform: translateY(-0.5rem);
   }
 
-  .value-number {
-    min-width: auto;
-  }
-
-  .value-content {
-    align-items: center;
-  }
-
-  .value-divider {
+  .value-gif {
+    width: 48px;
+    height: 48px;
+    margin: 0 0 1.5rem 0;
     align-self: center;
   }
 
