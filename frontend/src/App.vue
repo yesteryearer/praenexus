@@ -3,13 +3,28 @@ import { RouterLink, RouterView } from 'vue-router'
 import HelloWorld from './components/FrontPage.vue'
 import '@/assets/styles/shared.css'
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { authService } from '@/services/AuthenticationService'
 
 const route = useRoute()
+const router = useRouter()
 const isAuthenticated = computed(() => authService.isUserAuthenticated())
 const requiresAuth = computed(() => route.meta.requiresAuth !== false)
 const showHeader = computed(() => isAuthenticated.value && requiresAuth.value)
+const currentUser = computed(() => authService.getCurrentUser())
+
+const handleLogout = () => {
+  authService.logout()
+  router.push('/login')
+}
+
+const handleSettings = () => {
+  router.push('/settings')
+}
+
+const handleStats = () => {
+  router.push('/stats')
+}
 </script>
 
 <template>
@@ -42,6 +57,44 @@ const showHeader = computed(() => isAuthenticated.value && requiresAuth.value)
     </header>
 
     <main :class="['main-content', { 'full-width': !showHeader }]">
+      <div v-if="showHeader" class="user-info-bar">
+        <span class="user-name">{{ currentUser?.email }}</span>
+        <button class="icon-button settings-button" @click="handleSettings">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+            />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+        <button class="icon-button stats-button" @click="handleStats">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 3v18h18" />
+            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3" />
+          </svg>
+        </button>
+        <button class="logout-button" @click="handleLogout">Logout</button>
+      </div>
       <RouterView />
     </main>
   </div>
@@ -81,6 +134,7 @@ const showHeader = computed(() => isAuthenticated.value && requiresAuth.value)
   align-items: center;
   min-height: 100vh;
   max-width: none;
+  position: relative;
 }
 
 .main-content > * {
@@ -227,6 +281,48 @@ nav a.router-link-exact-active {
     padding: var(--spacing-sm) var(--spacing-md);
     font-size: var(--font-size-sm);
   }
+
+  .user-info-bar {
+    position: relative;
+    top: 0;
+    right: 0;
+    justify-content: flex-end;
+    width: 100%;
+    margin-bottom: var(--spacing-sm);
+    background: var(--color-background-soft);
+    padding: var(--spacing-xs) var(--spacing-md);
+    max-width: none;
+    min-width: 0;
+  }
+
+  .user-name {
+    font-size: var(--font-size-sm);
+    max-width: 120px;
+  }
+
+  .logout-button {
+    padding: var(--spacing-xs) var(--spacing-sm);
+  }
+}
+
+@media (max-width: 480px) {
+  .user-info-bar {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    gap: var(--spacing-sm);
+  }
+
+  .user-name {
+    max-width: 80px;
+  }
+
+  .icon-button {
+    padding: var(--spacing-xs);
+  }
+
+  .logout-button {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--font-size-xs);
+  }
 }
 
 .main-content.full-width {
@@ -237,5 +333,116 @@ nav a.router-link-exact-active {
 
 .main-content.full-width > * {
   max-width: min(800px, calc(100vw - var(--spacing-2xl)));
+}
+
+.user-info-bar {
+  position: absolute;
+  top: var(--spacing-md);
+  right: var(--spacing-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  z-index: 20;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-background-soft) 15%,
+    var(--color-background-soft) 85%,
+    transparent 100%
+  );
+  padding: var(--spacing-xs) var(--spacing-lg);
+  border-radius: var(--radius-xl);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  min-width: 280px;
+  max-width: min(500px, calc(100vw - var(--spacing-2xl)));
+  transition: all var(--transition-base);
+  width: fit-content;
+}
+
+.user-name {
+  color: var(--color-heading);
+  font-size: var(--font-size-base);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  position: relative;
+  padding-right: var(--spacing-md);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: none;
+}
+
+.user-name::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 60%;
+  background: var(--color-border);
+  opacity: 0.6;
+}
+
+.icon-button {
+  background: transparent;
+  border: none;
+  padding: var(--spacing-xs);
+  cursor: pointer;
+  color: var(--color-text);
+  transition: all var(--transition-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  opacity: 0.8;
+  flex-shrink: 0;
+}
+
+.icon-button:hover {
+  color: var(--color-orange);
+  transform: rotate(15deg);
+  opacity: 1;
+}
+
+.settings-button {
+  margin-right: 0;
+}
+
+.stats-button {
+  margin-right: 0;
+}
+
+.stats-button:hover {
+  color: var(--color-blue);
+  transform: translateY(-2px);
+}
+
+.logout-button {
+  padding: var(--spacing-xs) var(--spacing-md);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  font-size: var(--font-size-sm);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  opacity: 0.8;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.logout-button:hover {
+  background-color: var(--color-background-mute);
+  transform: translateY(-1px);
+  border-color: var(--color-orange);
+  color: var(--color-orange);
+  opacity: 1;
 }
 </style>
