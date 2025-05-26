@@ -1,8 +1,8 @@
 <template>
-  <div class="metadata">
+  <div class="page-container page-container-sm">
     <TitleBar title="Metadata" subtitle="metagnosis" />
     <div class="content">
-      <p>A place for all things metadata. Coming soon.</p>
+      <p class="text-lg">A place for all things metadata. Coming soon.</p>
     </div>
   </div>
 </template>
@@ -12,14 +12,13 @@ import TitleBar from '@/components/TitleBar.vue'
 </script>
 
 <style scoped>
-.metadata {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 2rem;
+.page-container {
+  opacity: 0;
+  animation: fadeIn var(--transition-base) forwards;
 }
 
 .content {
-  margin-top: 2rem;
+  margin-top: var(--spacing-xl);
   line-height: 1.6;
 }
 </style>

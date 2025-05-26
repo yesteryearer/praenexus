@@ -10,7 +10,7 @@ import SupportIcon from './icons/IconSupport.vue'
 <template>
   <div class="welcome-container">
     <div class="welcome-sequence">
-      <router-link to="/craftspeople" class="subject-link">
+      <router-link to="/craftspeople" class="subject-link card">
         <SubjectItem>
           <template #icon>
             <CraftspeopleIcon />
@@ -26,9 +26,9 @@ import SupportIcon from './icons/IconSupport.vue'
         </SubjectItem>
       </router-link>
 
-      <div class="divider-line"></div>
+      <div class="divider divider-orange"></div>
 
-      <router-link to="/teams" class="subject-link">
+      <router-link to="/teams" class="subject-link card">
         <SubjectItem>
           <template #icon>
             <TeamIcon />
@@ -42,9 +42,9 @@ import SupportIcon from './icons/IconSupport.vue'
         </SubjectItem>
       </router-link>
 
-      <div class="divider-line"></div>
+      <div class="divider divider-orange"></div>
 
-      <router-link to="/clients" class="subject-link">
+      <router-link to="/clients" class="subject-link card">
         <SubjectItem>
           <template #icon>
             <ClientIcon />
@@ -58,9 +58,9 @@ import SupportIcon from './icons/IconSupport.vue'
         </SubjectItem>
       </router-link>
 
-      <div class="divider-line"></div>
+      <div class="divider divider-orange"></div>
 
-      <router-link to="/projects" class="subject-link">
+      <router-link to="/projects" class="subject-link card">
         <SubjectItem>
           <template #icon>
             <ProjectIcon />
@@ -74,9 +74,9 @@ import SupportIcon from './icons/IconSupport.vue'
         </SubjectItem>
       </router-link>
 
-      <div class="divider-line"></div>
+      <div class="divider divider-orange"></div>
 
-      <router-link to="/support" class="subject-link">
+      <router-link to="/support" class="subject-link card">
         <SubjectItem>
           <template #icon>
             <SupportIcon />
@@ -98,7 +98,7 @@ import SupportIcon from './icons/IconSupport.vue'
   width: 100%;
   max-width: 800px;
   margin: 0 auto;
-  padding: 1rem 1rem 4rem;
+  padding: var(--spacing-md) var(--spacing-md) var(--spacing-3xl);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -107,7 +107,7 @@ import SupportIcon from './icons/IconSupport.vue'
 .welcome-sequence {
   display: flex;
   flex-direction: column;
-  gap: clamp(1rem, 3vh, 2rem);
+  gap: var(--spacing-xl);
   width: 100%;
   max-width: 700px;
   padding-top: 0;
@@ -119,9 +119,7 @@ import SupportIcon from './icons/IconSupport.vue'
   display: block;
   outline: none !important;
   border: none !important;
-  border-radius: 12px;
-  overflow: hidden;
-  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: all var(--transition-base);
 }
 
 .subject-link:focus,
@@ -129,37 +127,38 @@ import SupportIcon from './icons/IconSupport.vue'
 .subject-link:focus-within {
   outline: none !important;
   border: none !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2), 0 0 20px rgba(59, 130, 246, 0.1) !important;
+  box-shadow:
+    0 0 0 2px rgba(59, 130, 246, 0.2),
+    0 0 20px rgba(59, 130, 246, 0.1) !important;
 }
 
 .subject-link:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
 }
 
 .subject-link:hover :deep(svg) {
-  color: rgb(204, 88, 40);
+  color: var(--color-orange);
   filter: drop-shadow(0 0 8px rgba(204, 88, 40, 0.3));
-  transition: all 0.3s ease;
+  transition: all var(--transition-base);
 }
 
 .heading-text {
-  color: rgb(59, 130, 246);
+  color: var(--color-blue);
 }
 
 @media (min-width: 768px) {
   .welcome-container {
-    padding: 1.5rem 2rem 4rem;
+    padding: var(--spacing-lg) var(--spacing-xl) var(--spacing-3xl);
   }
 }
 
 @media (min-width: 1024px) {
   .welcome-container {
-    padding: 2rem 2rem 6rem;
+    padding: var(--spacing-xl) var(--spacing-xl) var(--spacing-3xl);
   }
 
   .welcome-sequence {
-    gap: clamp(1.5rem, 4vh, 3rem);
+    gap: var(--spacing-2xl);
   }
 }
 </style>

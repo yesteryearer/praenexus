@@ -2,9 +2,9 @@
   <div class="view-section">
     <TitleBar title="Craftspeople" subtitle="demopolis" />
 
-    <div class="view-card">
+    <div class="view-card card">
       <div class="actions">
-        <button @click="showAddModal = true" class="add-craftsperson-button">
+        <button @click="showAddModal = true" class="btn btn-primary">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="16"
@@ -25,7 +25,7 @@
 
       <div class="list-container" v-if="!loading">
         <div class="table-wrapper">
-          <table>
+          <table class="table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -37,46 +37,49 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="craftsperson in craftspeople" :key="craftsperson.id" class="table-row">
-                <td class="name-cell">{{ craftsperson.name }} {{ craftsperson.surname }}</td>
-                <td class="title-cell">{{ craftsperson.title }}</td>
-                <td class="skills-cell">
+              <tr v-for="craftsperson in craftspeople" :key="craftsperson.id">
+                <td>{{ craftsperson.name }} {{ craftsperson.surname }}</td>
+                <td>{{ craftsperson.title }}</td>
+                <td>
                   <div class="skills-container">
-                    <span v-for="skill in craftsperson.skills" :key="skill" class="skill-tag">{{
-                      skill
-                    }}</span>
+                    <span
+                      v-for="skill in craftsperson.skills"
+                      :key="skill"
+                      class="badge badge-info"
+                      >{{ skill }}</span
+                    >
                   </div>
                 </td>
                 <td>
-                  <span :class="['status-badge', craftsperson.status.toLowerCase()]">
+                  <span :class="['badge', `badge-${craftsperson.status.toLowerCase()}`]">
                     {{ craftsperson.status }}
                   </span>
                 </td>
-                <td class="availability-cell">
+                <td>
                   <div class="availability-info">
                     <span
                       v-if="craftsperson.status === 'assigned' && craftsperson.assigned_until"
-                      class="availability-text"
+                      class="text-sm"
                     >
                       Until {{ formatDate(craftsperson.assigned_until) }}
                     </span>
                     <span
                       v-else-if="craftsperson.status === 'available'"
-                      class="availability-text available"
+                      class="text-sm text-success"
                     >
                       Available now
                     </span>
-                    <span v-else-if="craftsperson.status === 'leave'" class="availability-text leave">
+                    <span v-else-if="craftsperson.status === 'leave'" class="text-sm text-muted">
                       On leave
                     </span>
-                    <span v-else class="availability-text"> Status pending </span>
+                    <span v-else class="text-sm"> Status pending </span>
                   </div>
                 </td>
-                <td class="actions-cell">
-                  <button @click="editCraftsperson(craftsperson)" class="action-button edit">
+                <td>
+                  <button @click="editCraftsperson(craftsperson)" class="btn btn-secondary">
                     Edit
                   </button>
-                  <button @click="removeCraftsperson(craftsperson.id)" class="action-button delete">
+                  <button @click="removeCraftsperson(craftsperson.id)" class="btn btn-danger">
                     Remove
                   </button>
                 </td>
@@ -94,43 +97,68 @@
     <div v-if="showAddModal" class="modal-overlay" @click="closeModal">
       <div class="modal" @click.stop>
         <div class="modal-header">
-          <h2>Welcome a New Citizen</h2>
-          <div class="modal-accent"></div>
+          <h2 class="heading-2">Welcome a New Citizen</h2>
+          <div class="divider"></div>
         </div>
 
         <form @submit.prevent="addCraftsperson" class="modal-form">
           <div class="form-row">
             <div class="form-group">
-              <label for="name">Name</label>
-              <input type="text" id="name" v-model="newCraftsperson.name" required />
+              <label for="name" class="form-label">Name</label>
+              <input
+                type="text"
+                id="name"
+                v-model="newCraftsperson.name"
+                required
+                class="form-input"
+              />
             </div>
             <div class="form-group">
-              <label for="surname">Surname</label>
-              <input type="text" id="surname" v-model="newCraftsperson.surname" required />
+              <label for="surname" class="form-label">Surname</label>
+              <input
+                type="text"
+                id="surname"
+                v-model="newCraftsperson.surname"
+                required
+                class="form-input"
+              />
             </div>
           </div>
 
           <div class="form-group">
-            <label for="email">Email</label>
-            <input type="email" id="email" v-model="newCraftsperson.email" required />
+            <label for="email" class="form-label">Email</label>
+            <input
+              type="email"
+              id="email"
+              v-model="newCraftsperson.email"
+              required
+              class="form-input"
+            />
           </div>
 
           <div class="form-group">
-            <label for="title">Title</label>
-            <input type="text" id="title" v-model="newCraftsperson.title" required />
+            <label for="title" class="form-label">Title</label>
+            <input
+              type="text"
+              id="title"
+              v-model="newCraftsperson.title"
+              required
+              class="form-input"
+            />
           </div>
 
           <div class="form-group">
-            <label for="skills">Skills</label>
+            <label for="skills" class="form-label">Skills</label>
             <input
               type="text"
               id="skills"
               v-model="skillsInput"
               placeholder="Enter skills separated by commas"
               @input="updateSkills"
+              class="form-input"
             />
             <div class="skills-preview">
-              <span v-for="skill in newCraftsperson.skills" :key="skill" class="skill-tag">{{
+              <span v-for="skill in newCraftsperson.skills" :key="skill" class="badge badge-info">{{
                 skill
               }}</span>
             </div>
@@ -138,8 +166,8 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label for="status">Status</label>
-              <select id="status" v-model="newCraftsperson.status" required>
+              <label for="status" class="form-label">Status</label>
+              <select id="status" v-model="newCraftsperson.status" required class="form-select">
                 <option value="available">Available</option>
                 <option value="assigned">Assigned</option>
                 <option value="open">Open</option>
@@ -149,13 +177,18 @@
           </div>
 
           <div class="form-group" v-if="newCraftsperson.status === 'assigned'">
-            <label for="assigned_until">Assignment End Date</label>
-            <input type="date" id="assigned_until" v-model="newCraftsperson.assigned_until" />
+            <label for="assigned_until" class="form-label">Assignment End Date</label>
+            <input
+              type="date"
+              id="assigned_until"
+              v-model="newCraftsperson.assigned_until"
+              class="form-input"
+            />
           </div>
 
           <div class="modal-actions">
-            <button type="button" @click="closeModal" class="cancel-button">Cancel</button>
-            <button type="submit" class="submit-button" :disabled="loading">
+            <button type="button" @click="closeModal" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary" :disabled="loading">
               Add Craftsperson
             </button>
           </div>
@@ -272,7 +305,7 @@ const closeModal = () => {
 
 <style scoped>
 .view-section {
-  padding: 2rem;
+  padding: var(--spacing-lg);
   min-height: 100vh;
   background: transparent;
 }
@@ -285,9 +318,7 @@ const closeModal = () => {
 }
 
 .actions {
-  padding: 1.5rem;
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-background);
+  margin-bottom: var(--spacing-xl);
 }
 
 .add-craftsperson-button {
@@ -335,10 +366,11 @@ const closeModal = () => {
 }
 
 .table-wrapper {
+  width: 100%;
   overflow-x: auto;
 }
 
-table {
+.table {
   width: 100%;
   border-collapse: collapse;
 }
@@ -382,7 +414,7 @@ td {
 .skills-container {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: var(--spacing-xs);
 }
 
 .skill-tag {
@@ -519,11 +551,11 @@ td {
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  gap: var(--spacing-md);
 }
 
 .form-group {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--spacing-lg);
 }
 
 .form-group label {
@@ -553,18 +585,18 @@ td {
 }
 
 .skills-preview {
-  margin-top: 0.5rem;
+  margin-top: var(--spacing-sm);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: var(--spacing-xs);
 }
 
 .modal-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 1rem;
-  margin-top: 2rem;
-  padding-top: 1rem;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-md);
   border-top: 1px solid var(--color-border);
 }
 
@@ -608,7 +640,7 @@ td {
 
 @media (max-width: 768px) {
   .view-section {
-    padding: 1rem;
+    padding: var(--spacing-md);
   }
 
   .form-row {
@@ -616,7 +648,7 @@ td {
   }
 
   .modal {
-    margin: 1rem;
+    margin: var(--spacing-md);
     max-width: none;
   }
 

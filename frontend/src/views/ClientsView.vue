@@ -4,7 +4,7 @@
 
     <div class="view-card">
       <div class="actions">
-        <button @click="showAddModal = true" class="add-button">
+        <button @click="showAddModal = true" class="btn btn-primary">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="16"
@@ -25,7 +25,7 @@
 
       <div class="list-container" v-if="!loading">
         <div class="table-wrapper">
-          <table>
+          <table class="table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -37,17 +37,15 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="client in clients" :key="client.id" class="table-row">
-                <td class="name-cell">{{ client.name }}</td>
-                <td class="number-cell">{{ client.total_projects }}</td>
-                <td class="number-cell">{{ client.active_projects }}</td>
-                <td class="number-cell">{{ client.completed_projects }}</td>
-                <td class="number-cell">${{ formatNumber(client.total_revenue) }}</td>
-                <td class="actions-cell">
-                  <button @click="editClient(client)" class="action-button edit">Edit</button>
-                  <button @click="removeClient(client.id)" class="action-button delete">
-                    Remove
-                  </button>
+              <tr v-for="client in clients" :key="client.id">
+                <td>{{ client.name }}</td>
+                <td>{{ client.total_projects }}</td>
+                <td>{{ client.active_projects }}</td>
+                <td>{{ client.completed_projects }}</td>
+                <td>${{ formatNumber(client.total_revenue) }}</td>
+                <td>
+                  <button @click="editClient(client)" class="btn btn-secondary">Edit</button>
+                  <button @click="removeClient(client.id)" class="btn btn-danger">Remove</button>
                 </td>
               </tr>
             </tbody>
@@ -70,12 +68,12 @@
         <form @submit.prevent="addClient" class="modal-form">
           <div class="form-group">
             <label for="name" class="view-text">Client Name</label>
-            <input type="text" id="name" v-model="newClient.name" required class="view-subtext" />
+            <input type="text" id="name" v-model="newClient.name" required class="input" />
           </div>
 
           <div class="modal-actions">
-            <button type="button" @click="closeModal" class="close-button">Cancel</button>
-            <button type="submit" class="add-button" :disabled="loading">Create Client</button>
+            <button type="button" @click="closeModal" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary" :disabled="loading">Create Client</button>
           </div>
         </form>
       </div>
@@ -172,26 +170,7 @@ const closeModal = () => {
 
 <style scoped>
 .actions {
-  margin-bottom: 2rem;
-}
-
-.add-button {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
-  background: var(--color-background-soft);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  color: var(--color-heading);
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.add-button:hover {
-  background: var(--color-background);
-  transform: translateY(-2px);
+  margin-bottom: var(--spacing-xl);
 }
 
 .table-wrapper {
@@ -199,171 +178,23 @@ const closeModal = () => {
   overflow-x: auto;
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 1rem;
-}
-
-th {
-  text-align: left;
-  padding: 1rem;
-  font-weight: 400;
-  color: var(--color-heading);
-  border-bottom: 1px solid var(--color-border);
-}
-
-td {
-  padding: 1rem;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.table-row {
-  transition: background-color 0.3s ease;
-}
-
-.table-row:hover {
-  background-color: var(--color-background-soft);
-}
-
-.name-cell {
-  font-weight: 400;
-  color: var(--color-heading);
-}
-
-.number-cell {
-  color: var(--color-text);
-  opacity: 0.8;
-}
-
-.action-button {
-  padding: 0.75rem 1.25rem;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  margin-right: 0.5rem;
-  transition: all 0.3s ease;
-  background: var(--color-background-soft);
-  border: 1px solid var(--color-border);
-  color: var(--color-heading);
-  cursor: pointer;
-}
-
-.action-button.edit {
-  color: var(--color-heading);
-}
-
-.action-button.delete {
-  color: var(--color-text);
-}
-
-.action-button:hover {
-  background: var(--color-background);
-  transform: translateY(-2px);
-}
-
-.loading-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 200px;
-}
-
-.loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid var(--color-border);
-  border-top-color: var(--color-heading);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-}
-
-.modal {
-  width: 90%;
-  max-width: 600px;
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-.modal-header {
-  margin-bottom: 2rem;
-}
-
-.modal-accent {
-  width: 40px;
-  height: 3px;
-  background: var(--color-heading);
-  margin-top: 0.5rem;
-}
-
 .modal-form {
-  margin-bottom: 2rem;
+  margin-bottom: var(--spacing-xl);
 }
 
 .form-group {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--spacing-lg);
 }
 
 .form-group label {
   display: block;
-  margin-bottom: 0.5rem;
-}
-
-.form-group input {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-background);
-  color: var(--color-heading);
-  font-size: 0.95rem;
+  margin-bottom: var(--spacing-sm);
 }
 
 .modal-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 1rem;
-}
-
-.close-button,
-.add-button {
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  transition: all 0.3s ease;
-}
-
-.close-button {
-  background: var(--color-background-soft);
-  color: var(--color-heading);
-}
-
-.add-button {
-  background: var(--color-heading);
-  color: var(--color-background);
-}
-
-.close-button:hover,
-.add-button:hover {
-  transform: translateY(-2px);
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  gap: var(--spacing-md);
 }
 
 @media (max-width: 768px) {
@@ -375,8 +206,7 @@ td {
     flex-direction: column;
   }
 
-  .close-button,
-  .add-button {
+  .btn {
     width: 100%;
   }
 }

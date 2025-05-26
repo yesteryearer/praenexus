@@ -7,12 +7,13 @@ import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const isAuthenticated = computed(() => localStorage.getItem('isAuthenticated') === 'true')
-const showHeader = computed(() => isAuthenticated.value && route.path !== '/login')
+const requiresAuth = computed(() => route.meta.requiresAuth !== false)
+const showHeader = computed(() => isAuthenticated.value && requiresAuth.value)
 </script>
 
 <template>
-  <div class="app-container">
-    <header v-if="showHeader">
+  <div v-if="requiresAuth" class="app-container">
+    <header v-if="showHeader" class="sidebar">
       <img
         alt="Praelexis logo"
         class="logo"
@@ -26,14 +27,14 @@ const showHeader = computed(() => isAuthenticated.value && route.path !== '/logi
 
         <nav>
           <div class="nav-links">
-            <RouterLink to="/">Home</RouterLink>
-            <RouterLink to="/about">About</RouterLink>
-            <RouterLink to="/craftspeople">Craftspeople</RouterLink>
-            <RouterLink to="/teams">Teams</RouterLink>
-            <RouterLink to="/clients">Clients</RouterLink>
-            <RouterLink to="/projects">Projects</RouterLink>
-            <RouterLink to="/metadata">Metadata</RouterLink>
-            <RouterLink to="/support">Support</RouterLink>
+            <RouterLink to="/" class="link">Home</RouterLink>
+            <RouterLink to="/about" class="link">About</RouterLink>
+            <RouterLink to="/craftspeople" class="link">Craftspeople</RouterLink>
+            <RouterLink to="/teams" class="link">Teams</RouterLink>
+            <RouterLink to="/clients" class="link">Clients</RouterLink>
+            <RouterLink to="/projects" class="link">Projects</RouterLink>
+            <RouterLink to="/metadata" class="link">Metadata</RouterLink>
+            <RouterLink to="/support" class="link">Support</RouterLink>
           </div>
         </nav>
       </div>
@@ -42,6 +43,9 @@ const showHeader = computed(() => isAuthenticated.value && route.path !== '/logi
     <main :class="['main-content', { 'full-width': !showHeader }]">
       <RouterView />
     </main>
+  </div>
+  <div v-else>
+    <RouterView />
   </div>
 </template>
 
@@ -52,10 +56,10 @@ const showHeader = computed(() => isAuthenticated.value && route.path !== '/logi
   min-height: 100vh;
 }
 
-header {
+.sidebar {
   line-height: 1.5;
   width: 280px;
-  padding: 1.5rem;
+  padding: var(--spacing-xl);
   border-right: 1px solid var(--color-border);
   position: fixed;
   left: 0;
@@ -69,7 +73,7 @@ header {
 
 .main-content {
   width: calc(100vw - 280px);
-  padding: 2rem 4rem;
+  padding: var(--spacing-xl) var(--spacing-2xl);
   margin-left: 280px;
   display: flex;
   flex-direction: column;
@@ -85,7 +89,7 @@ header {
 
 .logo {
   display: block;
-  margin: 0 0 1.5rem 0;
+  margin: 0 0 var(--spacing-xl) 0;
   max-width: 100%;
   height: auto;
   max-height: 12vh;
@@ -107,23 +111,23 @@ nav {
 .nav-links {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--spacing-sm);
 }
 
 nav a {
   display: block;
-  padding: 0.75rem 1rem;
+  padding: var(--spacing-md) var(--spacing-lg);
   text-decoration: none;
   color: var(--color-text);
-  border-radius: 6px;
-  transition: all 0.3s ease;
-  font-size: 0.95rem;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-base);
+  font-size: var(--font-size-base);
   border: none;
 }
 
 nav a:hover {
   background-color: var(--color-background-soft);
-  transform: translateX(4px);
+  transform: translateX(var(--spacing-xs));
 }
 
 nav a.router-link-exact-active {
@@ -133,17 +137,17 @@ nav a.router-link-exact-active {
 }
 
 @media (min-width: 1024px) {
-  header {
+  .sidebar {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
   }
 
   .logo {
-    margin: 0 0 1.5rem 0;
+    margin: 0 0 var(--spacing-xl) 0;
   }
 
-  header .wrapper {
+  .wrapper {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -157,7 +161,7 @@ nav a.router-link-exact-active {
 
 @media (max-width: 1600px) {
   .main-content {
-    padding: 2rem 3rem;
+    padding: var(--spacing-xl) var(--spacing-xl);
   }
 
   .main-content > * {
@@ -167,7 +171,7 @@ nav a.router-link-exact-active {
 
 @media (max-width: 1200px) {
   .main-content {
-    padding: 1.5rem 2rem;
+    padding: var(--spacing-lg) var(--spacing-xl);
   }
 
   .main-content > * {
@@ -180,19 +184,19 @@ nav a.router-link-exact-active {
     flex-direction: column;
   }
 
-  header {
+  .sidebar {
     position: relative;
     width: 100%;
     height: auto;
     border-right: none;
     border-bottom: 1px solid var(--color-border);
-    padding: 1rem;
+    padding: var(--spacing-lg);
   }
 
   .main-content {
     width: 100%;
     margin-left: 0;
-    padding: 1rem;
+    padding: var(--spacing-lg);
   }
 
   .main-content > * {
@@ -201,7 +205,7 @@ nav a.router-link-exact-active {
 
   .logo {
     max-height: 8vh;
-    margin: 0 0 1rem 0;
+    margin: 0 0 var(--spacing-lg) 0;
   }
 
   .wrapper {
@@ -209,7 +213,7 @@ nav a.router-link-exact-active {
   }
 
   nav {
-    margin-top: 1.5rem;
+    margin-top: var(--spacing-xl);
   }
 
   .nav-links {
@@ -219,18 +223,18 @@ nav a.router-link-exact-active {
   }
 
   nav a {
-    padding: 0.5rem 0.75rem;
-    font-size: 0.9rem;
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: var(--font-size-sm);
   }
 }
 
 .main-content.full-width {
   width: 100vw;
   margin-left: 0;
-  padding: 2rem;
+  padding: var(--spacing-xl);
 }
 
 .main-content.full-width > * {
-  max-width: min(800px, calc(100vw - 4rem));
+  max-width: min(800px, calc(100vw - var(--spacing-2xl)));
 }
 </style>

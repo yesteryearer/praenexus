@@ -1,4 +1,7 @@
 @import './base.css';
+@import './styles/components.css';
+@import './styles/utilities.css';
+@import './styles/shared.css';
 
 #app {
   margin: 0 auto;
@@ -25,7 +28,7 @@ a,
 
 .orange {
   text-decoration: none;
-  color: rgb(204,88,40);
+  color: rgb(204, 88, 40);
   transition: 0.4s;
   padding: 0px;
 }

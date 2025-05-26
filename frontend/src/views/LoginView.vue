@@ -9,26 +9,26 @@
           width="248"
           height="251"
         />
-        <h1 class="brand-title">Prae<span class="orange">nexus</span></h1>
+        <h1 class="heading-1">Prae<span class="orange">nexus</span></h1>
       </div>
 
-      <div class="auth-card">
+      <div class="auth-card card">
         <div class="form-toggle">
-          <button :class="['toggle-btn', { active: !isRegister }]" @click="isRegister = false">
+          <button :class="['btn', { 'btn-primary': !isRegister }]" @click="isRegister = false">
             Sign in
           </button>
-          <button :class="['toggle-btn', { active: isRegister }]" @click="isRegister = true">
+          <button :class="['btn', { 'btn-primary': isRegister }]" @click="isRegister = true">
             Register
           </button>
         </div>
 
-        <h2 class="view-heading">
+        <h2 class="heading-2">
           {{ isRegister ? 'Create an account' : 'Sign in to your account' }}
         </h2>
 
         <form @submit.prevent="handleSubmit" class="login-form">
           <div class="form-group">
-            <label for="email" class="view-subtext">Email address</label>
+            <label for="email" class="form-label">Email address</label>
             <input
               id="email"
               v-model="email"
@@ -40,7 +40,7 @@
             />
           </div>
           <div class="form-group">
-            <label for="password" class="view-subtext">Password</label>
+            <label for="password" class="form-label">Password</label>
             <input
               id="password"
               v-model="password"
@@ -52,7 +52,7 @@
             />
           </div>
           <div v-if="isRegister" class="form-group">
-            <label for="confirmPassword" class="view-subtext">Confirm Password</label>
+            <label for="confirmPassword" class="form-label">Confirm Password</label>
             <input
               id="confirmPassword"
               v-model="confirmPassword"
@@ -63,7 +63,7 @@
               placeholder="Confirm your password"
             />
           </div>
-          <button type="submit" class="submit-button">
+          <button type="submit" class="btn btn-primary">
             {{ isRegister ? 'Create Account' : 'Sign in' }}
           </button>
         </form>
@@ -106,7 +106,7 @@ const handleSubmit = async () => {
   align-items: center;
   justify-content: center;
   background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
-  padding: 1rem;
+  padding: var(--spacing-md);
   overflow: hidden;
   position: fixed;
   top: 0;
@@ -118,7 +118,7 @@ const handleSubmit = async () => {
   max-width: 420px;
   display: flex;
   flex-direction: column;
-  gap: clamp(1rem, 3vh, 2rem);
+  gap: var(--spacing-xl);
   transform: scale(calc(100vh / 900));
   transform-origin: center;
 }
@@ -127,7 +127,7 @@ const handleSubmit = async () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--spacing-sm);
 }
 
 .logo {
@@ -135,142 +135,49 @@ const handleSubmit = async () => {
   height: auto;
 }
 
-.brand-title {
-  font-size: clamp(1.5rem, 3.5vw, 1.8rem);
-  font-weight: 500;
-  color: var(--color-heading);
-  letter-spacing: -0.02em;
-}
-
 .orange {
   color: var(--color-orange);
 }
 
 .auth-card {
-  background: var(--color-background);
-  border-radius: 16px;
-  padding: clamp(1.25rem, 3vh, 1.75rem);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
-  border: 1px solid var(--color-border);
+  padding: var(--spacing-xl);
 }
 
 .form-toggle {
   display: flex;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
-}
-
-.toggle-btn {
-  flex: 1;
-  padding: 0.75rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-background);
-  color: var(--color-text);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-size: 0.95rem;
-}
-
-.toggle-btn:hover {
-  background: var(--color-background-soft);
-  border-color: var(--color-heading);
-}
-
-.toggle-btn.active {
-  background: var(--color-heading);
-  color: var(--color-background);
-  border-color: var(--color-heading);
-}
-
-.view-heading {
-  font-size: clamp(1.1rem, 2.5vw, 1.3rem);
-  font-weight: 400;
-  margin-bottom: 1.25rem;
-  color: var(--color-heading);
-  letter-spacing: -0.02em;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
 }
 
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--spacing-md);
 }
 
 .form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-
-.form-input {
-  width: 100%;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-background);
-  color: var(--color-text);
-  font-size: 0.95rem;
-  transition: all 0.3s ease;
-}
-
-.form-input:focus {
-  outline: none;
-  border-color: var(--color-heading);
-  box-shadow: 0 0 0 2px rgba(var(--color-heading-rgb), 0.1);
-}
-
-.submit-button {
-  width: 100%;
-  padding: 0.75rem 1.5rem;
-  background: var(--color-heading);
-  color: var(--color-background);
-  border: none;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  margin-top: 0.25rem;
-}
-
-.submit-button:hover {
-  background: var(--color-heading-dark, #2c3e50);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.submit-button:active {
-  transform: translateY(0);
+  margin-bottom: var(--spacing-md);
 }
 
 @media (max-height: 700px) {
   .auth-content {
-    gap: 1rem;
+    gap: var(--spacing-md);
   }
 
   .logo {
     width: 50px;
   }
 
-  .brand-title {
-    font-size: 1.4rem;
-  }
-
   .auth-card {
-    padding: 1rem;
+    padding: var(--spacing-lg);
   }
 
   .form-toggle {
-    margin-bottom: 1rem;
-  }
-
-  .view-heading {
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--spacing-lg);
   }
 
   .login-form {
-    gap: 0.75rem;
+    gap: var(--spacing-sm);
   }
 }
 </style>

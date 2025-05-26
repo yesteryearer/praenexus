@@ -4,14 +4,15 @@ import TitleBar from '@/components/TitleBar.vue'
 </script>
 
 <template>
-  <div class="view-section">
+  <div class="page-container page-container-sm">
     <TitleBar title="Home" subtitle="dekhomai" />
     <TheWelcome />
   </div>
 </template>
 
 <style scoped>
-.view-section {
-  width: 100%;
+.page-container {
+  opacity: 0;
+  animation: fadeIn var(--transition-base) forwards;
 }
 </style>

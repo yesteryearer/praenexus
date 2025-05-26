@@ -1,10 +1,10 @@
 <template>
-  <div class="view-section">
+  <div class="page-container">
     <TitleBar title="Teams" subtitle="synergoi" />
 
-    <div class="view-card">
+    <div class="card">
       <div class="actions">
-        <button @click="showAddModal = true" class="add-team-button">
+        <button @click="showAddModal = true" class="btn btn-primary">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="16"
@@ -25,7 +25,7 @@
 
       <div class="list-container" v-if="!loading">
         <div class="table-wrapper">
-          <table>
+          <table class="table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -37,7 +37,7 @@
             </thead>
             <tbody>
               <template v-for="team in teams" :key="team.id">
-                <tr class="table-row" :class="{ expanded: expandedTeam === team.id }">
+                <tr :class="{ expanded: expandedTeam === team.id }">
                   <td class="name-cell" @click="toggleTeamExpand(team.id)">
                     <div class="team-name">
                       {{ team.name }}
@@ -62,13 +62,9 @@
                   <td class="projects-cell">{{ team.total_projects_count }}</td>
                   <td class="date-cell">{{ formatDate(team.created_at) }}</td>
                   <td class="actions-cell">
-                    <button @click="showTeamMembers(team)" class="action-button members">
-                      Members
-                    </button>
-                    <button @click="editTeam(team)" class="action-button edit">Edit</button>
-                    <button @click="removeTeam(team.id)" class="action-button delete">
-                      Remove
-                    </button>
+                    <button @click="showTeamMembers(team)" class="btn">Members</button>
+                    <button @click="editTeam(team)" class="btn">Edit</button>
+                    <button @click="removeTeam(team.id)" class="btn">Remove</button>
                   </td>
                 </tr>
                 <tr v-if="expandedTeam === team.id" class="expanded-content">
@@ -78,7 +74,7 @@
                         <div
                           v-for="member in teamMembersMap[team.id]"
                           :key="member.id"
-                          class="member-preview"
+                          class="member-preview card"
                         >
                           <span class="member-name">{{ member.name }} {{ member.surname }}</span>
                           <span class="member-title">{{ member.title }}</span>
@@ -100,10 +96,10 @@
     </div>
 
     <div v-if="showAddModal" class="modal-overlay" @click="closeModal">
-      <div class="modal view-card" @click.stop>
+      <div class="modal card" @click.stop>
         <div class="modal-header">
-          <h2 class="view-heading">Create New Team</h2>
-          <div class="modal-accent"></div>
+          <h2 class="heading-2">Create New Team</h2>
+          <div class="divider"></div>
         </div>
 
         <div class="modal-content">
@@ -113,14 +109,19 @@
               id="name"
               v-model="newTeam.name"
               placeholder="Enter team name..."
-              class="team-input"
+              class="form-input"
               required
             />
           </div>
 
           <div class="modal-actions">
-            <button type="button" @click="closeModal" class="close-button">Cancel</button>
-            <button type="button" @click="addTeam" class="add-button" :disabled="!newTeam.name">
+            <button type="button" @click="closeModal" class="btn">Cancel</button>
+            <button
+              type="button"
+              @click="addTeam"
+              class="btn btn-primary"
+              :disabled="!newTeam.name"
+            >
               Create Team
             </button>
           </div>
@@ -129,10 +130,10 @@
     </div>
 
     <div v-if="showMembersModal" class="modal-overlay" @click="closeMembersModal">
-      <div class="modal view-card" @click.stop>
+      <div class="modal card" @click.stop>
         <div class="modal-header">
-          <h2 class="view-heading">{{ selectedTeam?.name }}</h2>
-          <div class="modal-accent"></div>
+          <h2 class="heading-2">{{ selectedTeam?.name }}</h2>
+          <div class="divider"></div>
         </div>
 
         <div class="modal-content">
@@ -142,7 +143,7 @@
                 <span class="member-name">{{ member.name }} {{ member.surname }}</span>
                 <span class="member-title">{{ member.title }}</span>
               </div>
-              <button @click="removeTeamMember(member.id)" class="remove-member">
+              <button @click="removeTeamMember(member.id)" class="btn">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="16"
@@ -166,7 +167,7 @@
               <select
                 id="craftsperson"
                 v-model="selectedCraftsperson"
-                class="member-select"
+                class="form-select"
                 @click="loadAvailableCraftspeople"
                 @focus="loadAvailableCraftspeople"
               >
@@ -180,14 +181,18 @@
                 </option>
               </select>
             </div>
-            <button @click="addTeamMember" class="add-button" :disabled="!selectedCraftsperson">
+            <button
+              @click="addTeamMember"
+              class="btn btn-primary"
+              :disabled="!selectedCraftsperson"
+            >
               Add Member
             </button>
           </div>
         </div>
 
         <div class="modal-actions">
-          <button @click="closeMembersModal" class="close-button">Close</button>
+          <button @click="closeMembersModal" class="btn">Close</button>
         </div>
       </div>
     </div>
@@ -254,7 +259,9 @@ const loadAvailableCraftspeople = async () => {
       WHERE is_active = true
     `
     const result = await api.query<{ employee_id: string }>(query)
-    const activeTeamMemberIds = new Set(result.rows.map((row) => row.employee_id))
+    const activeTeamMemberIds = new Set(
+      result.rows.map((row: { employee_id: string }) => row.employee_id),
+    )
 
     availableCraftspeople.value = craftspeople.filter((c) => !activeTeamMemberIds.has(c.id))
   } catch (error) {
@@ -373,59 +380,18 @@ const toggleTeamExpand = async (teamId: string) => {
 </script>
 
 <style scoped>
+.page-container {
+  opacity: 0;
+  animation: fadeIn var(--transition-base) forwards;
+}
+
 .actions {
-  margin-bottom: 2rem;
-}
-
-.add-team-button {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
-  background: var(--color-background-soft);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  color: var(--color-heading);
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.add-team-button:hover {
-  background: var(--color-background);
-  transform: translateY(-2px);
+  margin-bottom: var(--spacing-xl);
 }
 
 .table-wrapper {
   width: 100%;
   overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 1rem;
-}
-
-th {
-  text-align: left;
-  padding: 1rem;
-  font-weight: 400;
-  color: var(--color-heading);
-  border-bottom: 1px solid var(--color-border);
-}
-
-td {
-  padding: 1rem;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.table-row {
-  transition: background-color 0.3s ease;
-}
-
-.table-row:hover {
-  background-color: var(--color-background-soft);
 }
 
 .name-cell {
@@ -435,43 +401,16 @@ td {
 .team-name {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--spacing-sm);
   font-weight: 400;
 }
 
 .expand-icon {
-  transition: transform 0.3s ease;
+  transition: transform var(--transition-base);
 }
 
 .expand-icon.expanded {
   transform: rotate(180deg);
-}
-
-.action-button {
-  padding: 0.75rem 1.25rem;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  margin-right: 0.5rem;
-  background: var(--color-background-soft);
-  border: 1px solid var(--color-border);
-  transition: all 0.3s ease;
-}
-
-.action-button.members {
-  color: var(--color-heading);
-}
-
-.action-button.edit {
-  color: var(--color-heading);
-}
-
-.action-button.delete {
-  color: var(--color-text);
-}
-
-.action-button:hover {
-  background: var(--color-background);
-  transform: translateY(-2px);
 }
 
 .expanded-content {
@@ -479,31 +418,28 @@ td {
 }
 
 .team-members-preview {
-  padding: 1rem;
+  padding: var(--spacing-md);
 }
 
 .members-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 1rem;
+  gap: var(--spacing-md);
 }
 
 .member-preview {
-  padding: 0.75rem;
-  background: var(--color-background);
-  border-radius: 8px;
-  border: 1px solid var(--color-border);
+  padding: var(--spacing-md);
 }
 
 .member-name {
   display: block;
   font-weight: 400;
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--spacing-xs);
 }
 
 .member-title {
   display: block;
-  font-size: 0.85rem;
+  font-size: var(--font-size-sm);
   color: var(--color-text);
   opacity: 0.8;
 }
@@ -512,7 +448,7 @@ td {
   color: var(--color-text);
   opacity: 0.6;
   text-align: center;
-  padding: 2rem;
+  padding: var(--spacing-xl);
 }
 
 .loading-container {
@@ -522,103 +458,27 @@ td {
   min-height: 200px;
 }
 
-.loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid var(--color-border);
-  border-top-color: var(--color-heading);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-}
-
-.modal {
-  width: 90%;
-  max-width: 600px;
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
 .modal-header {
-  margin-bottom: 2rem;
-}
-
-.modal-accent {
-  width: 40px;
-  height: 3px;
-  background: var(--color-heading);
-  margin-top: 0.5rem;
+  margin-bottom: var(--spacing-xl);
 }
 
 .modal-content {
-  margin-bottom: 2rem;
+  margin-bottom: var(--spacing-xl);
 }
 
 .form-group {
-  margin-bottom: 1.5rem;
-}
-
-.team-input,
-.member-select {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-background);
-  color: var(--color-heading);
-  font-size: 0.95rem;
-}
-
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
-}
-
-.close-button,
-.add-button {
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  transition: all 0.3s ease;
-}
-
-.close-button {
-  background: var(--color-background-soft);
-  color: var(--color-heading);
-}
-
-.add-button {
-  background: var(--color-heading);
-  color: var(--color-background);
-}
-
-.close-button:hover,
-.add-button:hover {
-  transform: translateY(-2px);
+  margin-bottom: var(--spacing-lg);
 }
 
 .members-list {
-  margin-bottom: 2rem;
+  margin-bottom: var(--spacing-xl);
 }
 
 .member-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem;
+  padding: var(--spacing-md);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -627,22 +487,9 @@ td {
   flex-direction: column;
 }
 
-.remove-member {
-  padding: 0.5rem;
-  border-radius: 6px;
-  color: var(--color-text);
-  opacity: 0.6;
-  transition: all 0.3s ease;
-}
-
-.remove-member:hover {
-  opacity: 1;
-  background: var(--color-background-soft);
-}
-
 .add-member-section {
   display: flex;
-  gap: 1rem;
+  gap: var(--spacing-md);
   align-items: flex-start;
 }
 
@@ -651,18 +498,12 @@ td {
   margin-bottom: 0;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @media (max-width: 768px) {
   .add-member-section {
     flex-direction: column;
   }
 
-  .add-member-section .add-button {
+  .add-member-section .btn {
     width: 100%;
   }
 
