@@ -7,6 +7,9 @@
         Praelexis is home to virtuosos—software engineers, data scientists, and machine learning
         architects who transform complex challenges into elegant solutions. Our culture thrives on
         intellectual curiosity and technical mastery.
+        <br />
+        <br />
+        <em>Praelexis crafts responsible AI for a sustainable future.</em>
       </h1>
     </div>
 
@@ -59,6 +62,55 @@
             <p>
               <em>A binding together that comes before</em> - connecting and organizing what exists
               into a unified whole.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="values">
+      <div class="values-header">
+        <h2>Our Values</h2>
+        <div class="zen-line"></div>
+      </div>
+
+      <div class="values-container">
+        <div class="value-card">
+          <div class="value-number">01</div>
+          <div class="value-content">
+            <h3>Collaborative Learning</h3>
+            <div class="value-divider"></div>
+            <p>
+              We approach every challenge with curiosity and humility. Our team learns with and from
+              each other and our clients.
+            </p>
+          </div>
+        </div>
+
+        <div class="value-spacer"></div>
+
+        <div class="value-card">
+          <div class="value-number">02</div>
+          <div class="value-content">
+            <h3>Creative Craftsmanship</h3>
+            <div class="value-divider"></div>
+            <p>
+              We care deeply about the quality of what we build. We bring both creativity and
+              precision to the work.
+            </p>
+          </div>
+        </div>
+
+        <div class="value-spacer"></div>
+
+        <div class="value-card">
+          <div class="value-number">03</div>
+          <div class="value-content">
+            <h3>Trustworthy Leadership</h3>
+            <div class="value-divider"></div>
+            <p>
+              We take our role as experts, as advisors, and as partners seriously. That means being
+              honest, thoughtful, and accountable in everything we do.
             </p>
           </div>
         </div>
@@ -223,6 +275,128 @@ import TitleBar from '@/components/TitleBar.vue'
   letter-spacing: -0.02em;
 }
 
+.values {
+  width: 100%;
+  margin-bottom: 12vh;
+  flex-shrink: 0;
+  opacity: 0;
+  animation: fadeIn 1s ease-out 0.4s forwards;
+}
+
+.values-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 8vh;
+  position: relative;
+}
+
+.values-header h2 {
+  font-size: clamp(1.3rem, 3vw, 1.6rem);
+  font-weight: 300;
+  color: var(--color-heading);
+  letter-spacing: 0.1em;
+  margin: 0 0 3vh 0;
+  text-transform: uppercase;
+}
+
+.zen-line {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-text), transparent);
+  opacity: 0.3;
+}
+
+.values-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.value-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 4rem;
+  padding: 4vh 0;
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.value-card:hover {
+  transform: translateX(1rem);
+}
+
+.value-card:hover .value-number {
+  color: rgb(20, 73, 131);
+  transform: scale(1.1);
+}
+
+.value-number {
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  font-weight: 100;
+  color: var(--color-text);
+  opacity: 0.15;
+  line-height: 1;
+  min-width: 4rem;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+}
+
+.value-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.value-content h3 {
+  font-size: clamp(1.1rem, 2.2vw, 1.3rem);
+  font-weight: 400;
+  margin: 0;
+  color: var(--color-heading);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.value-divider {
+  width: 40px;
+  height: 1px;
+  background: var(--color-text);
+  opacity: 0.2;
+  transition: all 0.4s ease;
+}
+
+.value-card:hover .value-divider {
+  width: 80px;
+  opacity: 0.4;
+}
+
+.value-content p {
+  font-size: clamp(0.9rem, 2vw, 1.05rem);
+  line-height: 1.8;
+  margin: 0;
+  color: var(--color-text);
+  opacity: 0.8;
+  max-width: 400px;
+}
+
+.value-spacer {
+  height: 6vh;
+  position: relative;
+}
+
+.value-spacer::after {
+  content: '';
+  position: absolute;
+  left: 2rem;
+  top: 50%;
+  width: 1px;
+  height: 3vh;
+  background: linear-gradient(to bottom, transparent, var(--color-text), transparent);
+  opacity: 0.1;
+  transform: translateY(-50%);
+}
+
 .quotes {
   width: 100%;
   display: flex;
@@ -302,6 +476,47 @@ import TitleBar from '@/components/TitleBar.vue'
 
   .etymology-grid {
     gap: 2rem;
+  }
+
+  .values {
+    margin-bottom: 8vh;
+  }
+
+  .values-header {
+    margin-bottom: 6vh;
+  }
+
+  .value-card {
+    flex-direction: column;
+    gap: 2rem;
+    padding: 3vh 0;
+    align-items: center;
+    text-align: center;
+  }
+
+  .value-card:hover {
+    transform: translateY(-0.5rem);
+  }
+
+  .value-number {
+    min-width: auto;
+  }
+
+  .value-content {
+    align-items: center;
+  }
+
+  .value-divider {
+    align-self: center;
+  }
+
+  .value-spacer {
+    height: 4vh;
+  }
+
+  .value-spacer::after {
+    left: 50%;
+    transform: translate(-50%, -50%);
   }
 
   .quotes {

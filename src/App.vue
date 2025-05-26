@@ -16,7 +16,7 @@ import '@/assets/styles/shared.css'
       />
 
       <div class="wrapper">
-        <HelloWorld msg="Prae"><span class="orange">Nexus</span></HelloWorld>
+        <HelloWorld msg="Prae"><span class="orange">nexus</span></HelloWorld>
 
         <nav>
           <div class="nav-links">
