@@ -1,5 +1,6 @@
 <template>
   <div class="auth-container">
+    <Toast v-if="showToast" :message="error" type="error" :duration="4000" />
     <div class="auth-content">
       <div class="logo-container">
         <img
@@ -14,8 +15,22 @@
 
       <div class="auth-card card">
         <div class="form-toggle">
-          <button class="btn" @click="isRegister = false">Sign in</button>
-          <button class="btn" @click="isRegister = true">Register</button>
+          <button
+            class="btn"
+            :class="{ active: !isRegister }"
+            @click.prevent="isRegister = false"
+            type="button"
+          >
+            Sign in
+          </button>
+          <button
+            class="btn"
+            :class="{ active: isRegister }"
+            @click.prevent="isRegister = true"
+            type="button"
+          >
+            Register
+          </button>
         </div>
 
         <h2 class="heading-2">
@@ -23,9 +38,6 @@
         </h2>
 
         <form @submit.prevent="handleSubmit" class="login-form">
-          <div v-if="error" class="error-message">
-            {{ error }}
-          </div>
           <div class="form-group">
             <label for="email" class="form-label">Email address</label>
             <input
@@ -80,6 +92,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { authService } from '@/services/AuthenticationService'
+import Toast from '@/components/Toast.vue'
 
 const router = useRouter()
 const email = ref('')
@@ -88,29 +101,41 @@ const confirmPassword = ref('')
 const isRegister = ref(false)
 const isLoading = ref(false)
 const error = ref('')
+const showToast = ref(false)
 
 const handleSubmit = async () => {
   try {
     error.value = ''
     isLoading.value = true
+    showToast.value = false
 
     if (isRegister.value) {
       if (password.value !== confirmPassword.value) {
         error.value = 'Passwords do not match'
+        showToast.value = true
+        isLoading.value = false
         return
       }
-      await authService.register(email.value, password.value, email.value.split('@')[0])
-      isRegister.value = false
-      email.value = ''
-      password.value = ''
-      confirmPassword.value = ''
-      error.value = ''
-    } else {
-      await authService.login(email.value, password.value)
-      router.push('/home')
+      try {
+        await authService.register(email.value, password.value, email.value.split('@')[0])
+        isRegister.value = false
+        email.value = ''
+        password.value = ''
+        confirmPassword.value = ''
+        error.value = ''
+      } catch (err) {
+        error.value = err instanceof Error ? err.message : 'Registration failed'
+        showToast.value = true
+        isLoading.value = false
+        return
+      }
     }
+
+    await authService.login(email.value, password.value)
+    router.push('/home')
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Authentication failed'
+    showToast.value = true
   } finally {
     isLoading.value = false
   }
@@ -154,12 +179,12 @@ const handleSubmit = async () => {
 }
 
 .logo {
-  width: clamp(100px, 18vh, 160px);
+  width: clamp(90px, 17vh, 150px);
   height: auto;
 }
 
 .heading-1 {
-  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-size: clamp(2.3rem, 5.5vw, 3.8rem);
   margin: 0;
 }
 
@@ -180,6 +205,15 @@ const handleSubmit = async () => {
   display: flex;
   gap: var(--spacing-md);
   margin-bottom: var(--spacing-xl);
+  justify-content: space-between;
+  width: 100%;
+}
+
+.form-toggle .btn {
+  flex: 1;
+  max-width: 200px;
+  justify-content: center;
+  text-align: center;
 }
 
 .login-form {
@@ -241,7 +275,7 @@ const handleSubmit = async () => {
 }
 
 .submit-container {
-  margin-top: var(--spacing-xl);
+  margin-top: var(--spacing-lg);
   display: flex;
   justify-content: center;
   width: 100%;
@@ -250,5 +284,22 @@ const handleSubmit = async () => {
 .submit-container .btn {
   min-width: 200px;
   justify-content: center;
+}
+
+.heading-2 {
+  text-align: center;
+  font-size: var(--font-size-2xl);
+  margin-bottom: var(--spacing-lg);
+}
+
+.form-toggle .btn.active {
+  background-color: var(--color-blue);
+  color: white;
+}
+
+.form-toggle .btn:not(.active) {
+  background-color: transparent;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
 }
 </style>

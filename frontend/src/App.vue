@@ -1,8 +1,9 @@
+<!-- App.vue -->
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router'
 import HelloWorld from './components/FrontPage.vue'
 import '@/assets/styles/shared.css'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { authService } from '@/services/AuthenticationService'
 
@@ -12,6 +13,16 @@ const isAuthenticated = computed(() => authService.isUserAuthenticated())
 const requiresAuth = computed(() => route.meta.requiresAuth !== false)
 const showHeader = computed(() => isAuthenticated.value && requiresAuth.value)
 const currentUser = computed(() => authService.getCurrentUser())
+
+// Add a computed property to check if we're on an auth page
+const isAuthPage = computed(() => route.path === '/login' || route.path === '/register')
+
+// Watch for authentication changes when on auth pages
+watch(isAuthenticated, (newValue) => {
+  if (newValue && isAuthPage.value) {
+    router.push('/home')
+  }
+})
 
 const handleLogout = () => {
   authService.logout()
@@ -28,7 +39,8 @@ const handleStats = () => {
 </script>
 
 <template>
-  <div v-if="isAuthenticated" class="app-container">
+  <!-- Only show the authenticated layout if user is authenticated AND not on auth pages -->
+  <div v-if="isAuthenticated && !isAuthPage" class="app-container">
     <header v-if="showHeader" class="sidebar">
       <img
         alt="Praelexis logo"
@@ -43,7 +55,7 @@ const handleStats = () => {
 
         <nav>
           <div class="nav-links">
-            <RouterLink to="/" class="link">Home</RouterLink>
+            <RouterLink to="/home" class="link">Home</RouterLink>
             <RouterLink to="/about" class="link">About</RouterLink>
             <RouterLink to="/craftspeople" class="link">Craftspeople</RouterLink>
             <RouterLink to="/teams" class="link">Teams</RouterLink>
@@ -98,6 +110,7 @@ const handleStats = () => {
       <RouterView />
     </main>
   </div>
+  <!-- For non-authenticated users OR when on auth pages -->
   <div v-else>
     <RouterView />
   </div>
