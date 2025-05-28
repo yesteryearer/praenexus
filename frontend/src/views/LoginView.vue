@@ -14,16 +14,12 @@
 
       <div class="auth-card card">
         <div class="form-toggle">
-          <button :class="['btn', { 'btn-primary': !isRegister }]" @click="isRegister = false">
-            Sign in
-          </button>
-          <button :class="['btn', { 'btn-primary': isRegister }]" @click="isRegister = true">
-            Register
-          </button>
+          <button class="btn" @click="isRegister = false">Sign in</button>
+          <button class="btn" @click="isRegister = true">Register</button>
         </div>
 
         <h2 class="heading-2">
-          {{ isRegister ? 'Create an account' : 'Sign in to your account' }}
+          {{ isRegister ? 'Join the Assembly' : 'Enter the Agora' }}
         </h2>
 
         <form @submit.prevent="handleSubmit" class="login-form">
@@ -69,9 +65,11 @@
               :disabled="isLoading"
             />
           </div>
-          <button type="submit" class="btn btn-primary" :disabled="isLoading">
-            {{ isLoading ? 'Processing...' : isRegister ? 'Create Account' : 'Sign in' }}
-          </button>
+          <div class="submit-container">
+            <button type="submit" class="btn" :disabled="isLoading">
+              {{ isLoading ? 'Processing...' : isRegister ? 'Create Account' : 'Sign in' }}
+            </button>
+          </div>
         </form>
       </div>
     </div>
@@ -240,5 +238,17 @@ const handleSubmit = async () => {
 .form-input:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+}
+
+.submit-container {
+  margin-top: var(--spacing-xl);
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.submit-container .btn {
+  min-width: 200px;
+  justify-content: center;
 }
 </style>

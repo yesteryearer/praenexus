@@ -139,13 +139,23 @@
           Know all the theories, master all the techniques, but as you touch a human soul be just
           another human soul.
         </p>
-        <p class="quote-author">― C.G. Jung</p>
+        <p class="quote-author">― Carl Gustav Jung</p>
       </div>
+
       <div class="quote card">
         <div class="quote-mark">"</div>
         <p class="quote-text">Growth is the only evidence of life.</p>
         <p class="quote-author">― John Henry Newman</p>
       </div>
+    </div>
+
+    <div class="quote card">
+      <div class="quote-mark">"</div>
+      <p class="quote-text">
+        Until you make the unconscious conscious, it will direct your life and you will call it
+        fate.
+      </p>
+      <p class="quote-author">― Carl Gustav Jung</p>
     </div>
   </div>
 </template>
@@ -164,7 +174,12 @@ import TitleBar from '@/components/TitleBar.vue'
   flex-direction: column;
   align-items: center;
   box-sizing: border-box;
-  background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft) 70%, var(--color-background-soft));
+  background: linear-gradient(
+    to bottom,
+    var(--color-background),
+    var(--color-background-soft) 70%,
+    var(--color-background-soft)
+  );
   gap: clamp(var(--spacing-lg), 4vh, var(--spacing-xl));
 }
 
