@@ -49,7 +49,7 @@
             </p>
           </div>
           <div class="meaning">
-            <p><em>The word that comes before; oracles of Delphi.</em></p>
+            <p><em>The word that comes before; think oracles of Delphi.</em></p>
           </div>
         </div>
 

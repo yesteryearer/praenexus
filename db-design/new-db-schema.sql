@@ -17,8 +17,6 @@ CREATE TABLE users (
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_users_google_id ON users(google_id);
 
-
-
 -- Base Tables
 
 CREATE TABLE craftspeople (
