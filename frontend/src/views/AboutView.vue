@@ -147,15 +147,26 @@
         <p class="quote-text">Growth is the only evidence of life.</p>
         <p class="quote-author">― John Henry Newman</p>
       </div>
+
+      <div class="quote card">
+        <div class="quote-mark">"</div>
+        <p class="quote-text">
+          Until you make the unconscious conscious, it will direct your life and you will call it
+          fate.
+        </p>
+        <p class="quote-author">― Carl Gustav Jung</p>
+      </div>
     </div>
 
-    <div class="quote card">
-      <div class="quote-mark">"</div>
-      <p class="quote-text">
-        Until you make the unconscious conscious, it will direct your life and you will call it
-        fate.
-      </p>
-      <p class="quote-author">― Carl Gustav Jung</p>
+    <div class="ma-section card">
+      <div class="ma-content">
+        <h2 class="ma-title">間</h2>
+        <p class="ma-text">
+          In the space between elements, meaning emerges. Each field serves a clear purpose without
+          redundancy, creating harmony through intentional absence. This is ma (間) - the art of
+          purposeful space, where silence speaks and emptiness holds value.
+        </p>
+      </div>
     </div>
   </div>
 </template>
@@ -489,6 +500,50 @@ import TitleBar from '@/components/TitleBar.vue'
   }
 }
 
+.ma-section {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: var(--spacing-xl);
+  background: linear-gradient(135deg, var(--color-background), var(--color-background-soft));
+  border: 1px solid var(--color-border);
+  opacity: 0;
+  animation: fadeIn var(--transition-base) 0.7s forwards;
+  transition: all var(--transition-smooth);
+}
+
+.ma-section:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-blue);
+}
+
+.ma-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-lg);
+  text-align: center;
+}
+
+.ma-title {
+  font-size: 3rem;
+  font-weight: 300;
+  color: var(--color-heading);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.ma-text {
+  font-size: var(--text-base);
+  line-height: 1.8;
+  color: var(--color-text);
+  opacity: 0.8;
+  font-weight: 300;
+  margin: 0;
+  max-width: 500px;
+  letter-spacing: -0.01em;
+}
+
 @media (max-width: 768px) {
   .about {
     padding: var(--spacing-md) var(--spacing-md) 0;
@@ -555,6 +610,18 @@ import TitleBar from '@/components/TitleBar.vue'
 
   .quote-author {
     padding: 0 var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
+  }
+
+  .ma-section {
+    padding: var(--spacing-lg);
+  }
+
+  .ma-title {
+    font-size: 2.5rem;
+  }
+
+  .ma-text {
+    font-size: var(--text-sm);
   }
 }
 </style>
