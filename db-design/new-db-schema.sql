@@ -1,3 +1,7 @@
+-- PostgreSQL Extensions
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
 -- Application Tables
 
 -- NOTE: This assumes that the user is authenticated via Google.
@@ -17,7 +21,7 @@ CREATE TABLE users (
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_users_google_id ON users(google_id);
 
--- Base Tables
+-- Liquid Tables
 
 CREATE TABLE craftspeople (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -94,7 +98,7 @@ CREATE TABLE projects (
         'active',
         'paused',
         'completed',
-        'abandoned',
+        'abandoned'
     )),
     priority VARCHAR(20) DEFAULT 'medium' CHECK (priority IN ('critical', 'high', 'medium', 'low')),
     health VARCHAR(20) DEFAULT 'healthy' CHECK (health IN ('thriving', 'healthy', 'struggling')),
@@ -127,39 +131,35 @@ CREATE TABLE project_teams (
     UNIQUE(project_id, team_id)
 );
 
--- Metedata Tables (Crystals)
+-- Metadata Tables (Hyperlattice/Crystals/Shards)
 
-CREATE TABLE daily_hyperlattice (
+CREATE TABLE hyperlattice (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     crystal_date DATE NOT NULL UNIQUE,
-    crystallized_at TIMESTAMP WITH TIME ZONE NOT NULL,
-    verification_hash VARCHAR(64), -- SHA-256 of all captured states
-    total_active_craftspeople INTEGER,
-    total_inactive_craftspeople INTEGER,
-    total_available_craftspeople INTEGER,
-    total_interns INTEGER,
-    total_active_teams INTEGER,
-    total_active_projects INTEGER,
-    total_active_clients INTEGER,
-    total_craftsperson_capacity_applied DECIMAL(6,2),
-    total_team_capacity_applied DECIMAL(6,2),
-    craftspeople_over_capacity INTEGER,
-    capacity_utilization_rate DECIMAL(3,2),
-    projects_overdue INTEGER,
-    projects_completed_to_date INTEGER,
-    projects_started_today INTEGER,
-    projects_completed_today INTEGER,
-    avg_project_velocity DECIMAL(5,2),
-    team_flux_count INTEGER,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(crystal_date)
+    verification_hash VARCHAR(64),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-
-CREATE TABLE craftsperson_crystal (
+-- Craftspeople Crystal
+CREATE TABLE craftspeople_crystal (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    crystal_id UUID REFERENCES daily_hyperlattice(id),
+    hyperlattice_id UUID REFERENCES hyperlattice(id),
+    
+    -- Aggregate metrics
+    total_active INTEGER,
+    total_inactive INTEGER,
+    total_available INTEGER,
+    total_interns INTEGER,
+    total_capacity_applied DECIMAL(6,2),
+    capacity_utilization_rate DECIMAL(3,2),
+    craftspeople_over_capacity INTEGER,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE craftsperson_shard (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    crystal_id UUID REFERENCES craftspeople_crystal(id),
     craftsperson_id UUID NOT NULL,
     email VARCHAR(255) NOT NULL,
     title VARCHAR(255),
@@ -168,13 +168,25 @@ CREATE TABLE craftsperson_crystal (
     team_count INTEGER,
     active_project_count INTEGER,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(crystal_id, craftsperson_id)
 );
 
-CREATE TABLE team_crystal (
+-- Teams Crystal
+CREATE TABLE teams_crystal (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    crystal_id UUID REFERENCES daily_hyperlattice(id),
+    hyperlattice_id UUID REFERENCES hyperlattice(id),
+    
+    -- Aggregate metrics
+    total_active INTEGER,
+    total_capacity_applied DECIMAL(6,2),
+    team_flux_count INTEGER,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE team_shard (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    crystal_id UUID REFERENCES teams_crystal(id),
     team_id UUID NOT NULL,
     name VARCHAR(255) NOT NULL,
     status VARCHAR(50),
@@ -182,14 +194,28 @@ CREATE TABLE team_crystal (
     total_allocation DECIMAL(5,2),
     active_project_count INTEGER,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(crystal_id, team_id)
 );
 
-
-CREATE TABLE project_crystal (
+-- Projects Crystal
+CREATE TABLE projects_crystal (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    crystal_id UUID REFERENCES daily_hyperlattice(id),
+    hyperlattice_id UUID REFERENCES hyperlattice(id),
+    
+    -- Aggregate metrics
+    total_active INTEGER,
+    projects_overdue INTEGER,
+    projects_completed_to_date INTEGER,
+    projects_started_today INTEGER,
+    projects_completed_today INTEGER,
+    avg_project_velocity DECIMAL(5,2),
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE project_shard (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    crystal_id UUID REFERENCES projects_crystal(id),
     project_id UUID NOT NULL,
     name VARCHAR(255) NOT NULL,
     client_id UUID NOT NULL,
@@ -203,13 +229,25 @@ CREATE TABLE project_crystal (
     is_overdue BOOLEAN,
     days_overdue INTEGER,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(crystal_id, project_id)
 );
 
-CREATE TABLE client_crystal (
+-- Clients Crystal
+CREATE TABLE clients_crystal (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    crystal_id UUID REFERENCES daily_hyperlattice(id),
+    hyperlattice_id UUID REFERENCES hyperlattice(id),
+    
+    -- Aggregate metrics
+    total_active INTEGER,
+    total_prospects INTEGER,
+    total_churned INTEGER,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE client_shard (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    crystal_id UUID REFERENCES clients_crystal(id),
     client_id UUID NOT NULL,
     name VARCHAR(255) NOT NULL,
     status VARCHAR(50),
@@ -219,14 +257,142 @@ CREATE TABLE client_crystal (
     total_allocation DECIMAL(5,2),
     total_team_allocation DECIMAL(5,2),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(crystal_id, client_id)
 );
 
-CREATE INDEX idx_crystal_date ON daily_hyperlattice(crystal_date);
-CREATE INDEX idx_craftsperson_crystal ON craftsperson_crystal(crystal_id, craftsperson_id);
-CREATE INDEX idx_team_crystal ON team_crystal(crystal_id, team_id);
-CREATE INDEX idx_project_crystal ON project_crystal(crystal_id, project_id);
-CREATE INDEX idx_client_crystal ON client_crystal(crystal_id, client_id);
-CREATE INDEX idx_crystal_capacity ON daily_hyperlattice(capacity_utilization_rate);
-CREATE INDEX idx_project_overdue ON project_crystal(crystal_id) WHERE is_overdue = true;
+-- Indices
+CREATE INDEX idx_hyperlattice_date ON hyperlattice(crystal_date);
+CREATE INDEX idx_craftsperson_shard ON craftsperson_shard(crystal_id, craftsperson_id);
+CREATE INDEX idx_team_shard ON team_shard(crystal_id, team_id);
+CREATE INDEX idx_project_shard ON project_shard(crystal_id, project_id);
+CREATE INDEX idx_client_shard ON client_shard(crystal_id, client_id);
+CREATE INDEX idx_hyperlattice_capacity ON craftspeople_crystal(capacity_utilization_rate);
+CREATE INDEX idx_project_overdue ON project_shard(crystal_id) WHERE is_overdue = true;
+
+-- Validation Triggers
+
+-- Update timestamp trigger
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ LANGUAGE 'plpgsql';
+
+CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_craftspeople_updated_at BEFORE UPDATE ON craftspeople
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_teams_updated_at BEFORE UPDATE ON teams
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_team_memberships_updated_at BEFORE UPDATE ON team_memberships
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_clients_updated_at BEFORE UPDATE ON clients
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_projects_updated_at BEFORE UPDATE ON projects
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_project_allocations_updated_at BEFORE UPDATE ON project_allocations
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_project_teams_updated_at BEFORE UPDATE ON project_teams
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Validate project dates
+CREATE OR REPLACE FUNCTION validate_project_dates()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.end_date IS NOT NULL AND NEW.start_date > NEW.end_date THEN
+        RAISE EXCEPTION 'Project end date cannot be before start date';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE 'plpgsql';
+
+CREATE TRIGGER validate_project_dates_trigger
+    BEFORE INSERT OR UPDATE ON projects
+    FOR EACH ROW
+    EXECUTE FUNCTION validate_project_dates();
+
+-- Validate team membership dates
+CREATE OR REPLACE FUNCTION validate_team_membership_dates()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.left_date IS NOT NULL AND NEW.joined_date > NEW.left_date THEN
+        RAISE EXCEPTION 'Team member left date cannot be before joined date';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE 'plpgsql';
+
+CREATE TRIGGER validate_team_membership_dates_trigger
+    BEFORE INSERT OR UPDATE ON team_memberships
+    FOR EACH ROW
+    EXECUTE FUNCTION validate_team_membership_dates();
+
+-- Validate project allocation dates
+CREATE OR REPLACE FUNCTION validate_project_allocation_dates()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.end_date IS NOT NULL AND NEW.start_date > NEW.end_date THEN
+        RAISE EXCEPTION 'Project allocation end date cannot be before start date';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE 'plpgsql';
+
+CREATE TRIGGER validate_project_allocation_dates_trigger
+    BEFORE INSERT OR UPDATE ON project_allocations
+    FOR EACH ROW
+    EXECUTE FUNCTION validate_project_allocation_dates();
+
+-- Immutability Triggers
+CREATE OR REPLACE FUNCTION prevent_update() 
+RETURNS TRIGGER AS $$
+BEGIN
+    RAISE EXCEPTION 'Updates are not allowed on % table', TG_TABLE_NAME;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Apply to all metadata tables
+CREATE TRIGGER prevent_hyperlattice_update 
+    BEFORE UPDATE ON hyperlattice 
+    FOR EACH ROW EXECUTE FUNCTION prevent_update();
+
+CREATE TRIGGER prevent_craftspeople_crystal_update 
+    BEFORE UPDATE ON craftspeople_crystal 
+    FOR EACH ROW EXECUTE FUNCTION prevent_update();
+
+CREATE TRIGGER prevent_craftsperson_shard_update 
+    BEFORE UPDATE ON craftsperson_shard 
+    FOR EACH ROW EXECUTE FUNCTION prevent_update();
+
+CREATE TRIGGER prevent_teams_crystal_update 
+    BEFORE UPDATE ON teams_crystal 
+    FOR EACH ROW EXECUTE FUNCTION prevent_update();
+
+CREATE TRIGGER prevent_team_shard_update 
+    BEFORE UPDATE ON team_shard 
+    FOR EACH ROW EXECUTE FUNCTION prevent_update();
+
+CREATE TRIGGER prevent_projects_crystal_update 
+    BEFORE UPDATE ON projects_crystal 
+    FOR EACH ROW EXECUTE FUNCTION prevent_update();
+
+CREATE TRIGGER prevent_project_shard_update 
+    BEFORE UPDATE ON project_shard 
+    FOR EACH ROW EXECUTE FUNCTION prevent_update();
+
+CREATE TRIGGER prevent_clients_crystal_update 
+    BEFORE UPDATE ON clients_crystal 
+    FOR EACH ROW EXECUTE FUNCTION prevent_update();
+
+CREATE TRIGGER prevent_client_shard_update 
+    BEFORE UPDATE ON client_shard 
+    FOR EACH ROW EXECUTE FUNCTION prevent_update();
