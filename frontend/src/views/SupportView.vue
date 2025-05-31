@@ -4,11 +4,14 @@
     <div class="card">
       <p class="text-center text-lg">
         Help us evolve this metatool into something extraordinary. Share your insights at
-        <a href="mailto:rocco@praelexis.com" class="link">rocco@praelexis.com</a>, put in a pull request, or fuel our
-        mission with a
+        <a href="mailto:rocco@praelexis.com" class="link">rocco@praelexis.com</a>, put in a pull
+        request, or fuel our mission with a
         <a href="https://buymeacoffee.com/roccozie" target="_blank" class="link"
           >☕ coffee contribution</a
-          >.
+        >.
+        <br />
+        <br />
+        <em>Please</em> try to break the application in everyway possible, thank you!
       </p>
       <div class="divider"></div>
       <img src="@/assets/snufkin-chillin.jpg" alt="Snufkin chilling" class="snufkin-image" />

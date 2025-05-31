@@ -32,7 +32,8 @@
                 <th>Client</th>
                 <th>Team</th>
                 <th>Status</th>
-                <th>Progress</th>
+                <th>Health</th>
+                <th>Allocation</th>
                 <th>Priority</th>
                 <th>Start Date</th>
                 <th>End Date</th>
@@ -57,27 +58,40 @@
                   </select>
                 </td>
                 <td>
-                  <span :class="['badge', `badge-${project.status.toLowerCase()}`]">
+                  <span :class="['badge', `badge-${project.status}`]">
                     {{ project.status }}
                   </span>
                 </td>
-                <td class="progress-cell">
-                  <div class="progress-bar">
-                    <div
-                      class="progress-fill"
-                      :style="{ width: `${calculateCompletionPercentage(project)}%` }"
-                    ></div>
-                    <span class="progress-text">{{ calculateCompletionPercentage(project) }}%</span>
+                <td>
+                  <span :class="['badge', `badge-health-${project.health}`]">
+                    {{ project.health }}
+                  </span>
+                </td>
+                <td class="allocation-cell">
+                  <div class="allocation-info">
+                    <div class="allocation-bar">
+                      <div
+                        class="allocation-fill"
+                        :style="{ width: `${calculateAllocationPercentage(project)}%` }"
+                      ></div>
+                    </div>
+                    <span class="allocation-text">
+                      {{ project.current_allocation || 0 }} /
+                      {{ project.required_total_allocation }}
+                    </span>
                   </div>
                 </td>
                 <td>
-                  <span :class="['badge', `badge-${project.priority.toLowerCase()}`]">
+                  <span :class="['badge', `badge-${project.priority}`]">
                     {{ project.priority }}
                   </span>
                 </td>
                 <td class="date-cell">{{ formatDate(project.start_date) }}</td>
-                <td class="date-cell">{{ formatDate(project.end_date) }}</td>
+                <td class="date-cell">{{ formatDate(project.end_date) || '-' }}</td>
                 <td class="actions-cell">
+                  <button @click="showProjectCraftspeople(project)" class="btn btn-secondary">
+                    Craftspeople
+                  </button>
                   <button @click="editProject(project)" class="btn btn-secondary">Edit</button>
                   <button @click="removeProject(project.id)" class="btn btn-danger">Remove</button>
                 </td>
@@ -142,24 +156,52 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="start_date">Start Date</label>
-              <input type="date" id="start_date" v-model="newProject.start_date" required />
+              <label for="project_temporality">Project Type</label>
+              <select id="project_temporality" v-model="newProject.project_temporality" required>
+                <option value="finite">Finite</option>
+                <option value="perpetual">Perpetual</option>
+              </select>
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
+              <label for="start_date">Start Date</label>
+              <input type="date" id="start_date" v-model="newProject.start_date" required />
+            </div>
+            <div class="form-group">
               <label for="end_date">End Date</label>
-              <input type="date" id="end_date" v-model="newProject.end_date" />
+              <input
+                type="date"
+                id="end_date"
+                v-model="newProject.end_date"
+                :disabled="newProject.project_temporality === 'perpetual'"
+                :required="newProject.project_temporality === 'finite'"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="required_allocation">Required Total Allocation</label>
+              <input
+                type="number"
+                id="required_allocation"
+                v-model="newProject.required_total_allocation"
+                step="0.01"
+                min="0"
+                max="10"
+                required
+              />
             </div>
             <div class="form-group">
               <label for="status">Status</label>
               <select id="status" v-model="newProject.status" required>
-                <option value="planning">Planning</option>
-                <option value="in_progress">In Progress</option>
+                <option value="primed">Primed</option>
+                <option value="active">Active</option>
+                <option value="paused">Paused</option>
                 <option value="completed">Completed</option>
-                <option value="on_hold">On Hold</option>
-                <option value="cancelled">Cancelled</option>
+                <option value="abandoned">Abandoned</option>
               </select>
             </div>
           </div>
@@ -174,22 +216,11 @@
                 <option value="critical">Critical</option>
               </select>
             </div>
-            <div class="form-group">
-              <label for="budget">Budget</label>
-              <input type="number" id="budget" v-model="newProject.budget" step="0.01" />
-            </div>
           </div>
 
           <div class="form-group">
             <label for="description">Description</label>
             <textarea id="description" v-model="newProject.description" rows="3"></textarea>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="actual_cost">Actual Cost</label>
-              <input type="number" id="actual_cost" v-model="newProject.actual_cost" step="0.01" />
-            </div>
           </div>
 
           <div class="modal-actions">
@@ -201,17 +232,121 @@
         </form>
       </div>
     </div>
+
+    <div v-if="showCraftspeopleModal" class="modal-overlay" @click="closeCraftspeopleModal">
+      <div class="modal" @click.stop>
+        <div class="modal-header">
+          <h2>{{ selectedProject?.name }} - Craftspeople</h2>
+          <button @click="closeCraftspeopleModal" class="close-btn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="allocation-summary">
+            <p class="allocation-summary-text">
+              Current allocation: {{ calculateTotalAllocation() }} /
+              {{ selectedProject?.required_total_allocation || 0 }}
+            </p>
+          </div>
+
+          <div class="members-list">
+            <div
+              v-for="allocation in projectAllocations"
+              :key="allocation.craftsperson.id"
+              class="member-item"
+            >
+              <div class="member-info">
+                <span class="member-name"
+                  >{{ allocation.craftsperson.name }} {{ allocation.craftsperson.surname }}</span
+                >
+                <span class="member-title">{{ allocation.craftsperson.title || 'No title' }}</span>
+                <span class="member-allocation"
+                  >Allocation: {{ allocation.allocation * 100 }}%</span
+                >
+              </div>
+              <button
+                @click="removeCraftspersonFromProject(allocation.craftsperson.id)"
+                class="btn btn-danger btn-sm"
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+
+          <div class="add-member-section">
+            <div class="form-group">
+              <label for="craftsperson">Add Craftsperson</label>
+              <select
+                id="craftsperson"
+                v-model="selectedCraftsperson"
+                @click="loadAvailableCraftspeople"
+                @focus="loadAvailableCraftspeople"
+              >
+                <option value="">Select a craftsperson...</option>
+                <option
+                  v-for="craftsperson in availableCraftspeople"
+                  :key="craftsperson.id"
+                  :value="craftsperson.id"
+                >
+                  {{ craftsperson.name }} {{ craftsperson.surname }} -
+                  {{ craftsperson.title || 'No title' }}
+                </option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="allocation">Allocation %</label>
+              <input
+                type="number"
+                id="allocation"
+                v-model="newAllocation"
+                min="0"
+                max="100"
+                step="5"
+                placeholder="100"
+              />
+            </div>
+            <button
+              @click="addCraftspersonToProject"
+              class="btn btn-primary"
+              :disabled="!selectedCraftsperson || !newAllocation"
+            >
+              Add Craftsperson
+            </button>
+          </div>
+
+          <div class="modal-actions">
+            <button @click="closeCraftspeopleModal" class="btn btn-secondary">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import type { Project } from '@/types/project'
+import { ref, onMounted, watch } from 'vue'
+import type { Project, ProjectStatus, ProjectPriority, ProjectTemporality } from '@/types/project'
 import type { Client } from '@/types/client'
 import type { Team } from '@/types/team'
+import type { Craftsperson } from '@/types/craftsperson'
 import { ProjectService } from '@/services/ProjectService'
 import { ClientService } from '@/services/ClientService'
 import { TeamsService } from '@/services/TeamsService'
+import { CraftspersonService } from '@/services/CraftspersonService'
 import { DatabaseApi } from '@/integration/api/DatabaseApi'
 import TitleBar from '@/components/TitleBar.vue'
 
@@ -219,12 +354,26 @@ const api = new DatabaseApi(import.meta.env.VITE_API_URL || 'http://localhost:30
 const projectService = new ProjectService(api)
 const clientService = new ClientService(api)
 const teamsService = new TeamsService(api)
+const craftspersonService = new CraftspersonService(api)
 
-const projects = ref<Project[]>([])
+const projects = ref<
+  (Project & {
+    client?: string
+    team?: string
+    current_allocation?: number
+    craftspeople_count?: number
+  })[]
+>([])
 const clients = ref<Client[]>([])
 const teams = ref<Team[]>([])
 const showAddModal = ref(false)
+const showCraftspeopleModal = ref(false)
 const loading = ref(true)
+const selectedProject = ref<Project | null>(null)
+const projectAllocations = ref<{ craftsperson: Craftsperson; allocation: number }[]>([])
+const availableCraftspeople = ref<Craftsperson[]>([])
+const selectedCraftsperson = ref('')
+const newAllocation = ref(100)
 
 const newProject = ref<{
   name: string
@@ -232,25 +381,33 @@ const newProject = ref<{
   team: string
   start_date: string
   end_date: string
-  active: boolean
   description: string
-  budget?: number
-  actual_cost?: number
-  status: 'planning' | 'in_progress' | 'completed' | 'on_hold' | 'cancelled'
-  priority: 'low' | 'medium' | 'high' | 'critical'
+  status: ProjectStatus
+  priority: ProjectPriority
+  project_temporality: ProjectTemporality
+  required_total_allocation: number
 }>({
   name: '',
   client: '',
   team: '',
-  start_date: '',
+  start_date: new Date().toISOString().split('T')[0],
   end_date: '',
-  active: true,
   description: '',
-  budget: undefined,
-  actual_cost: undefined,
-  status: 'planning',
+  status: 'primed',
   priority: 'medium',
+  project_temporality: 'finite',
+  required_total_allocation: 1.0,
 })
+
+// Watch for project temporality changes
+watch(
+  () => newProject.value.project_temporality,
+  (newType) => {
+    if (newType === 'perpetual') {
+      newProject.value.end_date = ''
+    }
+  },
+)
 
 const loadData = async () => {
   try {
@@ -284,33 +441,11 @@ const formatDate = (dateString?: string) => {
   })
 }
 
-const calculateCompletionPercentage = (project: Project) => {
-  if (!project.start_date || !project.end_date) {
-    return 0
-  }
-
-  const startDate = new Date(project.start_date)
-  const endDate = new Date(project.end_date)
-  const currentDate = new Date()
-
-  // If project hasn't started yet
-  if (currentDate < startDate) {
-    return 0
-  }
-
-  // If project is completed or past end date
-  if (currentDate >= endDate || project.status === 'completed') {
-    return 100
-  }
-
-  // Calculate percentage based on time elapsed
-  const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24))
-  const elapsedDays = Math.ceil((currentDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24))
-
-  const percentage = Math.round((elapsedDays / totalDays) * 100)
-
-  // Ensure percentage is between 0 and 100
-  return Math.max(0, Math.min(100, percentage))
+const calculateAllocationPercentage = (project: Project & { current_allocation?: number }) => {
+  const current = project.current_allocation || 0
+  const required = project.required_total_allocation || 1
+  const percentage = (current / required) * 100
+  return Math.min(100, Math.round(percentage))
 }
 
 const addProject = async () => {
@@ -321,7 +456,7 @@ const addProject = async () => {
       client_id: clients.value.find((c) => c.name === newProject.value.client)?.id || '',
       team_id: teams.value.find((t) => t.name === newProject.value.team)?.id,
     })
-    projects.value.push(project)
+    await loadData() // Reload to get updated data with relationships
     closeModal()
   } catch (error) {
     console.error('Failed to add project:', error)
@@ -330,16 +465,13 @@ const addProject = async () => {
   }
 }
 
-const updateProjectTeam = async (project: Project) => {
+const updateProjectTeam = async (project: Project & { team?: string }) => {
   try {
     loading.value = true
-    const updatedProject = await projectService.updateProject(project.id, {
+    await projectService.updateProject(project.id, {
       team: project.team,
     })
-    const index = projects.value.findIndex((p) => p.id === project.id)
-    if (index !== -1) {
-      projects.value[index] = updatedProject
-    }
+    await loadData()
   } catch (error) {
     console.error('Failed to update project team:', error)
   } finally {
@@ -363,20 +495,100 @@ const removeProject = async (id: string) => {
   }
 }
 
+const loadProjectAllocations = async (projectId: string) => {
+  try {
+    const allocations = await projectService.getProjectAllocations(projectId)
+    const craftspeopleData = await Promise.all(
+      allocations.map(async (allocation) => {
+        const craftspeople = await craftspersonService.getAllCraftspeople()
+        const craftsperson = craftspeople.find((c) => c.id === allocation.craftsperson_id)
+        return {
+          craftsperson: craftsperson!,
+          allocation: allocation.allocation,
+        }
+      }),
+    )
+    projectAllocations.value = craftspeopleData.filter((a) => a.craftsperson)
+  } catch (error) {
+    console.error('Failed to load project allocations:', error)
+  }
+}
+
+const loadAvailableCraftspeople = async () => {
+  try {
+    const craftspeople = await craftspersonService.getAllCraftspeople()
+    const allocatedIds = projectAllocations.value.map((a) => a.craftsperson.id)
+    availableCraftspeople.value = craftspeople.filter((c) => !allocatedIds.includes(c.id))
+  } catch (error) {
+    console.error('Failed to load available craftspeople:', error)
+  }
+}
+
+const showProjectCraftspeople = async (project: Project) => {
+  selectedProject.value = project
+  showCraftspeopleModal.value = true
+  await Promise.all([loadProjectAllocations(project.id), loadAvailableCraftspeople()])
+}
+
+const addCraftspersonToProject = async () => {
+  if (!selectedProject.value || !selectedCraftsperson.value || !newAllocation.value) return
+
+  try {
+    await projectService.addProjectAllocation(
+      selectedProject.value.id,
+      selectedCraftsperson.value,
+      newAllocation.value / 100,
+    )
+    await loadProjectAllocations(selectedProject.value.id)
+    await loadAvailableCraftspeople()
+    await loadData() // Refresh projects to update allocation info
+    selectedCraftsperson.value = ''
+    newAllocation.value = 100
+  } catch (error) {
+    console.error('Failed to add craftsperson to project:', error)
+  }
+}
+
+const removeCraftspersonFromProject = async (craftspersonId: string) => {
+  if (!selectedProject.value) return
+
+  try {
+    await projectService.removeProjectAllocation(selectedProject.value.id, craftspersonId)
+    await Promise.all([
+      loadProjectAllocations(selectedProject.value.id),
+      loadAvailableCraftspeople(),
+      loadData(),
+    ])
+  } catch (error) {
+    console.error('Failed to remove craftsperson from project:', error)
+  }
+}
+
+const calculateTotalAllocation = () => {
+  return projectAllocations.value.reduce((sum, a) => sum + a.allocation, 0).toFixed(2)
+}
+
+const closeCraftspeopleModal = () => {
+  showCraftspeopleModal.value = false
+  selectedProject.value = null
+  projectAllocations.value = []
+  selectedCraftsperson.value = ''
+  newAllocation.value = 100
+}
+
 const closeModal = () => {
   showAddModal.value = false
   newProject.value = {
     name: '',
     client: '',
     team: '',
-    start_date: '',
+    start_date: new Date().toISOString().split('T')[0],
     end_date: '',
-    active: true,
     description: '',
-    budget: undefined,
-    actual_cost: undefined,
-    status: 'planning',
+    status: 'primed',
     priority: 'medium',
+    project_temporality: 'finite',
+    required_total_allocation: 1.0,
   }
 }
 </script>
@@ -415,6 +627,7 @@ const closeModal = () => {
   cursor: pointer;
   transition: all 0.2s ease;
   text-decoration: none;
+  margin-right: var(--spacing-sm);
 }
 
 .btn-primary {
@@ -512,6 +725,12 @@ const closeModal = () => {
   opacity: 0.8;
 }
 
+.type-badge {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  text-transform: capitalize;
+}
+
 .form-select-inline {
   padding: var(--spacing-sm) var(--spacing-md);
   border: 1px solid var(--color-border);
@@ -541,14 +760,19 @@ const closeModal = () => {
   font-weight: 500;
 }
 
-.badge-planning {
+.badge-primed {
   background: var(--color-info-light);
   color: var(--color-info);
 }
 
-.badge-in_progress {
+.badge-active {
   background: var(--color-primary-light);
   color: var(--color-primary);
+}
+
+.badge-paused {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
 }
 
 .badge-completed {
@@ -556,14 +780,24 @@ const closeModal = () => {
   color: var(--color-success);
 }
 
-.badge-on_hold {
-  background: var(--color-warning-light);
-  color: var(--color-warning);
-}
-
-.badge-cancelled {
+.badge-abandoned {
   background: var(--color-danger-light);
   color: var(--color-danger);
+}
+
+.badge-health-thriving {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.badge-health-healthy {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.badge-health-struggling {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
 }
 
 .badge-low {
@@ -586,12 +820,17 @@ const closeModal = () => {
   color: var(--color-danger);
 }
 
-.progress-cell {
-  position: relative;
-  padding-top: 1.5rem !important;
+.allocation-cell {
+  min-width: 150px;
 }
 
-.progress-bar {
+.allocation-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.allocation-bar {
   width: 100%;
   height: 6px;
   background: var(--color-background-soft);
@@ -600,17 +839,14 @@ const closeModal = () => {
   position: relative;
 }
 
-.progress-fill {
+.allocation-fill {
   height: 100%;
   background: var(--color-primary);
   border-radius: var(--radius-sm);
   transition: width var(--transition-base);
 }
 
-.progress-text {
-  position: absolute;
-  right: 0;
-  top: -1.25rem;
+.allocation-text {
   font-size: var(--font-size-sm);
   color: var(--color-text);
   opacity: 0.8;
@@ -644,7 +880,7 @@ const closeModal = () => {
   background: var(--color-background);
   border-radius: 12px;
   width: 100%;
-  max-width: 600px;
+  max-width: 700px;
   max-height: 90vh;
   overflow-y: auto;
   border: 1px solid var(--color-border);
@@ -726,9 +962,86 @@ const closeModal = () => {
   box-shadow: 0 0 0 3px var(--color-primary-light);
 }
 
+.form-group input:disabled,
+.form-group select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--color-background-soft);
+}
+
 .form-group textarea {
   resize: vertical;
   min-height: 80px;
+}
+
+.form-hint {
+  display: block;
+  margin-top: var(--spacing-xs);
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.members-list {
+  margin-bottom: var(--spacing-xl);
+}
+
+.member-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.member-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.member-name {
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.member-title {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.member-allocation {
+  font-size: 0.875rem;
+  color: var(--color-primary);
+}
+
+.allocation-summary {
+  padding: var(--spacing-lg);
+  background: var(--color-background-soft);
+  border-radius: 8px;
+  margin-bottom: var(--spacing-xl);
+}
+
+.allocation-summary-text {
+  margin: 0;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.add-member-section {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto;
+  gap: var(--spacing-md);
+  align-items: flex-end;
+  margin-bottom: var(--spacing-xl);
+}
+
+.add-member-section .form-group {
+  margin-bottom: 0;
+}
+
+.btn-sm {
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: 0.75rem;
 }
 
 .modal-actions {
@@ -760,6 +1073,10 @@ const closeModal = () => {
     max-width: none;
   }
 
+  .table {
+    font-size: 0.875rem;
+  }
+
   .table td {
     padding: var(--spacing-md);
   }
@@ -773,6 +1090,15 @@ const closeModal = () => {
   }
 
   .modal-actions .btn {
+    width: 100%;
+  }
+
+  .add-member-section {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .add-member-section .btn {
     width: 100%;
   }
 }
