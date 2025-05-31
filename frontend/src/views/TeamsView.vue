@@ -29,9 +29,9 @@
             <thead>
               <tr>
                 <th>Name</th>
+                <th>Status</th>
                 <th>Active Members</th>
-                <th>Total Projects</th>
-                <th>Created</th>
+                <th>Formed</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -58,9 +58,13 @@
                       </svg>
                     </div>
                   </td>
-                  <td class="members-cell">{{ team.active_member_count }}</td>
-                  <td class="projects-cell">{{ team.total_projects_count }}</td>
-                  <td class="date-cell">{{ formatDate(team.created_at) }}</td>
+                  <td>
+                    <span :class="['badge', `badge-${team.status}`]">
+                      {{ team.status }}
+                    </span>
+                  </td>
+                  <td class="members-cell">{{ team.active_member_count || 0 }}</td>
+                  <td class="date-cell">{{ formatDate(team.formed_date) }}</td>
                   <td class="actions-cell">
                     <button @click="showTeamMembers(team)" class="btn btn-secondary">Members</button>
                     <button @click="editTeam(team)" class="btn btn-secondary">Edit</button>
@@ -69,18 +73,23 @@
                 </tr>
                 <tr v-if="expandedTeam === team.id" class="expanded-content">
                   <td colspan="5">
-                    <div class="team-members-preview">
-                      <div v-if="teamMembersMap[team.id]?.length" class="members-grid">
-                        <div
-                          v-for="member in teamMembersMap[team.id]"
-                          :key="member.id"
-                          class="member-preview card"
-                        >
-                          <span class="member-name">{{ member.name }} {{ member.surname }}</span>
-                          <span class="member-title">{{ member.title }}</span>
-                        </div>
+                    <div class="team-details">
+                      <div v-if="team.mandate" class="team-mandate">
+                        <strong>Mandate:</strong> {{ team.mandate }}
                       </div>
-                      <div v-else class="no-members">No team members yet</div>
+                      <div class="team-members-preview">
+                        <div v-if="teamMembersMap[team.id]?.length" class="members-grid">
+                          <div
+                            v-for="member in teamMembersMap[team.id]"
+                            :key="member.id"
+                            class="member-preview card"
+                          >
+                            <span class="member-name">{{ member.name }} {{ member.surname }}</span>
+                            <span class="member-title">{{ member.title || 'No title' }}</span>
+                          </div>
+                        </div>
+                        <div v-else class="no-members">No team members yet</div>
+                      </div>
                     </div>
                   </td>
                 </tr>
@@ -128,6 +137,16 @@
             />
           </div>
 
+          <div class="form-group">
+            <label for="mandate">Mandate</label>
+            <textarea
+              id="mandate"
+              v-model="newTeam.mandate"
+              rows="3"
+              placeholder="Team's purpose and goals..."
+            ></textarea>
+          </div>
+
           <div class="modal-actions">
             <button type="button" @click="closeModal" class="btn btn-secondary">Cancel</button>
             <button
@@ -169,7 +188,7 @@
             <div v-for="member in teamMembers" :key="member.id" class="member-item">
               <div class="member-info">
                 <span class="member-name">{{ member.name }} {{ member.surname }}</span>
-                <span class="member-title">{{ member.title }}</span>
+                <span class="member-title">{{ member.title || 'No title' }}</span>
               </div>
               <button @click="removeTeamMember(member.id)" class="btn btn-danger btn-sm">
                 Remove
@@ -192,7 +211,7 @@
                   :key="craftsperson.id"
                   :value="craftsperson.id"
                 >
-                  {{ craftsperson.name }} {{ craftsperson.surname }} - {{ craftsperson.title }}
+                  {{ craftsperson.name }} {{ craftsperson.surname }} - {{ craftsperson.title || 'No title' }}
                 </option>
               </select>
             </div>
@@ -227,7 +246,7 @@ const api = new DatabaseApi(import.meta.env.VITE_API_URL || 'http://localhost:30
 const teamsService = new TeamsService(api)
 const craftspersonService = new CraftspersonService(api)
 
-const teams = ref<Team[]>([])
+const teams = ref<(Team & { active_member_count?: number; active_project_count?: number })[]>([])
 const showAddModal = ref(false)
 const showMembersModal = ref(false)
 const loading = ref(true)
@@ -238,10 +257,9 @@ const selectedCraftsperson = ref('')
 const expandedTeam = ref<string | null>(null)
 const teamMembersMap = ref<Record<string, Craftsperson[]>>({})
 
-const newTeam = ref<
-  Omit<Team, 'id' | 'created_at' | 'updated_at' | 'active_member_count' | 'total_projects_count'>
->({
+const newTeam = ref<Omit<Team, 'id' | 'created_at' | 'updated_at' | 'formed_date' | 'status'>>({
   name: '',
+  mandate: '',
 })
 
 const loadTeams = async () => {
@@ -269,13 +287,13 @@ const loadAvailableCraftspeople = async () => {
     await new Promise((resolve) => setTimeout(resolve, 100))
     const craftspeople = await craftspersonService.getAllCraftspeople()
     const query = `
-      SELECT DISTINCT employee_id
-      FROM team_members
-      WHERE is_active = true
+      SELECT DISTINCT craftsperson_id
+      FROM team_memberships
+      WHERE left_date IS NULL
     `
-    const result = await api.query<{ employee_id: string }>(query)
+    const result = await api.query<{ craftsperson_id: string }>(query)
     const activeTeamMemberIds = new Set(
-      result.rows.map((row: { employee_id: string }) => row.employee_id),
+      result.rows.map((row: { craftsperson_id: string }) => row.craftsperson_id),
     )
 
     availableCraftspeople.value = craftspeople.filter((c) => !activeTeamMemberIds.has(c.id))
@@ -331,11 +349,11 @@ const addTeamMember = async () => {
   }
 }
 
-const removeTeamMember = async (memberId: string) => {
+const removeTeamMember = async (craftspersonId: string) => {
   if (!selectedTeam.value) return
 
   try {
-    await teamsService.removeTeamMember(selectedTeam.value.id, memberId)
+    await teamsService.removeTeamMember(selectedTeam.value.id, craftspersonId)
     await Promise.all([
       loadTeamMembers(selectedTeam.value.id),
       loadAvailableCraftspeople(),
@@ -367,6 +385,7 @@ const closeModal = () => {
   showAddModal.value = false
   newTeam.value = {
     name: '',
+    mandate: '',
   }
 }
 
@@ -427,6 +446,7 @@ const toggleTeamExpand = async (teamId: string) => {
   cursor: pointer;
   transition: all 0.2s ease;
   text-decoration: none;
+  margin-right: var(--spacing-sm);
 }
 
 .btn-primary {
@@ -546,8 +566,18 @@ const toggleTeamExpand = async (teamId: string) => {
   background: var(--color-background-soft);
 }
 
-.team-members-preview {
+.team-details {
   padding: var(--spacing-lg);
+}
+
+.team-mandate {
+  margin-bottom: var(--spacing-lg);
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.team-members-preview {
+  margin-top: var(--spacing-lg);
 }
 
 .members-grid {
@@ -580,6 +610,33 @@ const toggleTeamExpand = async (teamId: string) => {
   color: var(--color-text-secondary);
   text-align: center;
   padding: var(--spacing-xl);
+}
+
+.badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.badge-forming {
+  background: var(--color-info-light);
+  color: var(--color-info);
+}
+
+.badge-active {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.badge-paused {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
+}
+
+.badge-dissolved {
+  background: var(--color-text-light);
+  color: var(--color-text-secondary);
 }
 
 .modal-overlay {
@@ -655,7 +712,8 @@ const toggleTeamExpand = async (teamId: string) => {
 }
 
 .form-group input,
-.form-group select {
+.form-group select,
+.form-group textarea {
   width: 100%;
   padding: var(--spacing-md);
   border: 1px solid var(--color-border);
@@ -664,13 +722,20 @@ const toggleTeamExpand = async (teamId: string) => {
   color: var(--color-text);
   transition: border-color 0.2s ease;
   font-size: 0.875rem;
+  font-family: inherit;
 }
 
 .form-group input:focus,
-.form-group select:focus {
+.form-group select:focus,
+.form-group textarea:focus {
   border-color: var(--color-primary);
   outline: none;
   box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 60px;
 }
 
 .modal-actions {
