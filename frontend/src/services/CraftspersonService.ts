@@ -6,7 +6,7 @@ export class CraftspersonService {
 
   async getAllCraftspeople(): Promise<Craftsperson[]> {
     const result = await this.api.query<Craftsperson>(
-      'SELECT * FROM employees ORDER BY created_at DESC',
+      'SELECT * FROM craftspeople ORDER BY created_at DESC',
     )
     return result.rows
   }
@@ -16,24 +16,25 @@ export class CraftspersonService {
   ): Promise<Craftsperson> {
     const now = new Date().toISOString()
     const query = `
-      INSERT INTO employees (
-        name, surname, email, title, status, skills,
-        active, current_project_count, total_projects_completed, assigned_until,
+      INSERT INTO craftspeople (
+        user_id, email, name, surname, avatar, title, employment_type,
+        status, hire_date, unavailable_until, resignation_date,
         created_at, updated_at
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
       RETURNING *
     `
     const values = [
+      craftsperson.user_id || null,
+      craftsperson.email,
       craftsperson.name,
       craftsperson.surname,
-      craftsperson.email,
-      craftsperson.title,
+      craftsperson.avatar || null,
+      craftsperson.title || null,
+      craftsperson.employment_type || null,
       craftsperson.status,
-      craftsperson.skills,
-      craftsperson.active,
-      craftsperson.current_project_count,
-      craftsperson.total_projects_completed,
-      craftsperson.assigned_until || null,
+      craftsperson.hire_date,
+      craftsperson.unavailable_until || null,
+      craftsperson.resignation_date || null,
       now,
       now,
     ]
@@ -47,6 +48,14 @@ export class CraftspersonService {
     const values = []
     let paramCount = 1
 
+    if (craftsperson.user_id !== undefined) {
+      fields.push(`user_id = $${paramCount++}`)
+      values.push(craftsperson.user_id)
+    }
+    if (craftsperson.email !== undefined) {
+      fields.push(`email = $${paramCount++}`)
+      values.push(craftsperson.email)
+    }
     if (craftsperson.name !== undefined) {
       fields.push(`name = $${paramCount++}`)
       values.push(craftsperson.name)
@@ -55,37 +64,33 @@ export class CraftspersonService {
       fields.push(`surname = $${paramCount++}`)
       values.push(craftsperson.surname)
     }
-    if (craftsperson.email !== undefined) {
-      fields.push(`email = $${paramCount++}`)
-      values.push(craftsperson.email)
+    if (craftsperson.avatar !== undefined) {
+      fields.push(`avatar = $${paramCount++}`)
+      values.push(craftsperson.avatar)
     }
     if (craftsperson.title !== undefined) {
       fields.push(`title = $${paramCount++}`)
       values.push(craftsperson.title)
     }
+    if (craftsperson.employment_type !== undefined) {
+      fields.push(`employment_type = $${paramCount++}`)
+      values.push(craftsperson.employment_type)
+    }
     if (craftsperson.status !== undefined) {
       fields.push(`status = $${paramCount++}`)
       values.push(craftsperson.status)
     }
-    if (craftsperson.skills !== undefined) {
-      fields.push(`skills = $${paramCount++}`)
-      values.push(craftsperson.skills)
+    if (craftsperson.hire_date !== undefined) {
+      fields.push(`hire_date = $${paramCount++}`)
+      values.push(craftsperson.hire_date)
     }
-    if (craftsperson.active !== undefined) {
-      fields.push(`active = $${paramCount++}`)
-      values.push(craftsperson.active)
+    if (craftsperson.unavailable_until !== undefined) {
+      fields.push(`unavailable_until = $${paramCount++}`)
+      values.push(craftsperson.unavailable_until || null)
     }
-    if (craftsperson.current_project_count !== undefined) {
-      fields.push(`current_project_count = $${paramCount++}`)
-      values.push(craftsperson.current_project_count)
-    }
-    if (craftsperson.total_projects_completed !== undefined) {
-      fields.push(`total_projects_completed = $${paramCount++}`)
-      values.push(craftsperson.total_projects_completed)
-    }
-    if (craftsperson.assigned_until !== undefined) {
-      fields.push(`assigned_until = $${paramCount++}`)
-      values.push(craftsperson.assigned_until || null)
+    if (craftsperson.resignation_date !== undefined) {
+      fields.push(`resignation_date = $${paramCount++}`)
+      values.push(craftsperson.resignation_date || null)
     }
 
     fields.push(`updated_at = $${paramCount++}`)
@@ -94,7 +99,7 @@ export class CraftspersonService {
     values.push(id)
 
     const query = `
-      UPDATE employees
+      UPDATE craftspeople
       SET ${fields.join(', ')}
       WHERE id = $${paramCount}
       RETURNING *
@@ -105,10 +110,11 @@ export class CraftspersonService {
   }
 
   async deleteCraftsperson(id: string): Promise<void> {
-    await this.api.query('DELETE FROM employees WHERE id = $1', [id])
+    await this.api.query('DELETE FROM craftspeople WHERE id = $1', [id])
   }
 }
 
+// Mock test
 const mockApi = {
   query: async <T>(query: string, values?: unknown[]): Promise<{ rows: T[] }> => {
     console.log('Mock query:', query, values)

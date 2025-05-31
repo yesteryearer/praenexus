@@ -99,7 +99,7 @@
         <div class="value-item">
           <div class="value-icon">
             <img
-              src="@/assets/createive-craftmanship.gif"
+              src="@/assets/creative-craftmanship.gif"
               alt="Creative Craftsmanship"
               class="value-gif"
             />

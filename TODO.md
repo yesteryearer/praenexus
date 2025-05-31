@@ -1,2 +1,3 @@
 - fix the favicon not showing
 - clean up the edges of the main content pages to not have black edges
+- add error toast when trying to add a craftsperson that already exists

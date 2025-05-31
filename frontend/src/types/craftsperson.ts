@@ -1,19 +1,20 @@
-export type CraftspersonStatus = 'available' | 'assigned' | 'open' | 'leave'
+export type CraftspersonStatus = 'available' | 'assigned' | 'onboarding' | 'leave'
+
+export type EmploymentType = 'intern' | 'full_time' | 'part_time' | 'outsourced' | 'resigned'
 
 export interface Craftsperson {
   id: string
+  user_id?: string
+  email: string
   name: string
   surname: string
-  email: string
-  title: string
+  avatar?: string
+  title?: string
+  employment_type?: EmploymentType
   status: CraftspersonStatus
-  skills: string[]
-  active: boolean
-  current_project_count: number
-  total_projects_completed: number
-  assigned_until?: string
+  hire_date: string
+  unavailable_until?: string
+  resignation_date?: string
   created_at?: string
   updated_at?: string
 }
-
-export type CraftspersonRole = 'citizen' | 'resident' | 'visitor'

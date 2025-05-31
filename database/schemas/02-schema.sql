@@ -5,21 +5,37 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 -- Application Tables
 
 -- NOTE: This assumes that the user is authenticated via Google.
+-- CREATE TABLE users (
+--     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+--     email VARCHAR(255) UNIQUE NOT NULL,
+--     google_id VARCHAR(255) UNIQUE NOT NULL,
+--     craftsperson_id UUID UNIQUE REFERENCES craftspeople(id),
+--     role VARCHAR(50) NOT NULL DEFAULT 'member' CHECK (role IN ('superadmin', 'admin', 'member', 'guest')),
+--     is_active BOOLEAN DEFAULT true,
+--     last_login_at TIMESTAMP WITH TIME ZONE,
+--     failed_login_attempts INTEGER DEFAULT 0,
+--     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+--     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+-- );
+
+-- CREATE INDEX idx_users_email ON users(email);
+-- CREATE INDEX idx_users_google_id ON users(google_id);
+
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     email VARCHAR(255) UNIQUE NOT NULL,
-    google_id VARCHAR(255) UNIQUE NOT NULL,
-    craftsperson_id UUID UNIQUE REFERENCES craftspeople(id),
-    role VARCHAR(50) NOT NULL DEFAULT 'member' CHECK (role IN ('superadmin', 'admin', 'member', 'guest')),
-    is_active BOOLEAN DEFAULT true,
-    last_login_at TIMESTAMP WITH TIME ZONE,
-    failed_login_attempts INTEGER DEFAULT 0,
+    name VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(50) NOT NULL CHECK (role IN ('admin', 'employee', 'guest')),
+    status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended', 'banned')),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP WITH TIME ZONE,
+    last_login_at TIMESTAMP WITH TIME ZONE,
+    login_count INTEGER DEFAULT 0,
+    failed_login_attempts INTEGER DEFAULT 0,
+    password_changed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
-
-CREATE INDEX idx_users_email ON users(email);
-CREATE INDEX idx_users_google_id ON users(google_id);
 
 -- Liquid Tables
 
@@ -131,9 +147,9 @@ CREATE TABLE project_teams (
     UNIQUE(project_id, team_id)
 );
 
--- Metadata Tables (Hyperlattice/Crystals/Shards)
+-- Metadata Tables (lattice/crystals/shards)
 
-CREATE TABLE hyperlattice (
+CREATE TABLE lattice (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     crystal_date DATE NOT NULL UNIQUE,
     verification_hash VARCHAR(64),
@@ -143,7 +159,7 @@ CREATE TABLE hyperlattice (
 -- Craftspeople Crystal
 CREATE TABLE craftspeople_crystal (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    hyperlattice_id UUID REFERENCES hyperlattice(id),
+    lattice_id UUID REFERENCES lattice(id),
     
     -- Aggregate metrics
     total_active INTEGER,
@@ -174,7 +190,7 @@ CREATE TABLE craftsperson_shard (
 -- Teams Crystal
 CREATE TABLE teams_crystal (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    hyperlattice_id UUID REFERENCES hyperlattice(id),
+    lattice_id UUID REFERENCES lattice(id),
     
     -- Aggregate metrics
     total_active INTEGER,
@@ -200,7 +216,7 @@ CREATE TABLE team_shard (
 -- Projects Crystal
 CREATE TABLE projects_crystal (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    hyperlattice_id UUID REFERENCES hyperlattice(id),
+    lattice_id UUID REFERENCES lattice(id),
     
     -- Aggregate metrics
     total_active INTEGER,
@@ -235,7 +251,7 @@ CREATE TABLE project_shard (
 -- Clients Crystal
 CREATE TABLE clients_crystal (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    hyperlattice_id UUID REFERENCES hyperlattice(id),
+    lattice_id UUID REFERENCES lattice(id),
     
     -- Aggregate metrics
     total_active INTEGER,
@@ -261,12 +277,12 @@ CREATE TABLE client_shard (
 );
 
 -- Indices
-CREATE INDEX idx_hyperlattice_date ON hyperlattice(crystal_date);
+CREATE INDEX idx_lattice_date ON lattice(crystal_date);
 CREATE INDEX idx_craftsperson_shard ON craftsperson_shard(crystal_id, craftsperson_id);
 CREATE INDEX idx_team_shard ON team_shard(crystal_id, team_id);
 CREATE INDEX idx_project_shard ON project_shard(crystal_id, project_id);
 CREATE INDEX idx_client_shard ON client_shard(crystal_id, client_id);
-CREATE INDEX idx_hyperlattice_capacity ON craftspeople_crystal(capacity_utilization_rate);
+CREATE INDEX idx_lattice_capacity ON craftspeople_crystal(capacity_utilization_rate);
 CREATE INDEX idx_project_overdue ON project_shard(crystal_id) WHERE is_overdue = true;
 
 -- Validation Triggers
@@ -361,8 +377,8 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Apply to all metadata tables
-CREATE TRIGGER prevent_hyperlattice_update 
-    BEFORE UPDATE ON hyperlattice 
+CREATE TRIGGER prevent_lattice_update 
+    BEFORE UPDATE ON lattice 
     FOR EACH ROW EXECUTE FUNCTION prevent_update();
 
 CREATE TRIGGER prevent_craftspeople_crystal_update 

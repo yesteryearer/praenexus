@@ -30,7 +30,7 @@
               <tr>
                 <th>Name</th>
                 <th>Title</th>
-                <th>Skills</th>
+                <th>Employment</th>
                 <th>Status</th>
                 <th>Availability</th>
                 <th>Actions</th>
@@ -39,29 +39,25 @@
             <tbody>
               <tr v-for="craftsperson in craftspeople" :key="craftsperson.id">
                 <td>{{ craftsperson.name }} {{ craftsperson.surname }}</td>
-                <td>{{ craftsperson.title }}</td>
+                <td>{{ craftsperson.title || '-' }}</td>
                 <td>
-                  <div class="skills-container">
-                    <span
-                      v-for="skill in craftsperson.skills"
-                      :key="skill"
-                      class="badge badge-info"
-                      >{{ skill }}</span
-                    >
-                  </div>
+                  <span v-if="craftsperson.employment_type" class="employment-type">
+                    {{ formatEmploymentType(craftsperson.employment_type) }}
+                  </span>
+                  <span v-else>-</span>
                 </td>
                 <td>
-                  <span :class="['badge', `badge-${craftsperson.status.toLowerCase()}`]">
+                  <span :class="['badge', `badge-${craftsperson.status}`]">
                     {{ craftsperson.status }}
                   </span>
                 </td>
                 <td>
                   <div class="availability-info">
                     <span
-                      v-if="craftsperson.status === 'assigned' && craftsperson.assigned_until"
+                      v-if="craftsperson.status === 'assigned' && craftsperson.unavailable_until"
                       class="text-sm"
                     >
-                      Until {{ formatDate(craftsperson.assigned_until) }}
+                      Until {{ formatDate(craftsperson.unavailable_until) }}
                     </span>
                     <span
                       v-else-if="craftsperson.status === 'available'"
@@ -71,6 +67,9 @@
                     </span>
                     <span v-else-if="craftsperson.status === 'leave'" class="text-sm text-muted">
                       On leave
+                    </span>
+                    <span v-else-if="craftsperson.status === 'onboarding'" class="text-sm text-info">
+                      Onboarding
                     </span>
                     <span v-else class="text-sm"> Status pending </span>
                   </div>
@@ -97,7 +96,7 @@
     <div v-if="showAddModal" class="modal-overlay" @click="closeModal">
       <div class="modal" @click.stop>
         <div class="modal-header">
-          <h2>Welcome a New Citizen</h2>
+          <h2>Welcome a New Craftsperson</h2>
           <button @click="closeModal" class="close-btn">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -135,22 +134,23 @@
 
           <div class="form-group">
             <label for="title">Title</label>
-            <input type="text" id="title" v-model="newCraftsperson.title" required />
+            <input type="text" id="title" v-model="newCraftsperson.title" />
           </div>
 
-          <div class="form-group">
-            <label for="skills">Skills</label>
-            <input
-              type="text"
-              id="skills"
-              v-model="skillsInput"
-              placeholder="Enter skills separated by commas"
-              @input="updateSkills"
-            />
-            <div class="skills-preview">
-              <span v-for="skill in newCraftsperson.skills" :key="skill" class="badge badge-info">{{
-                skill
-              }}</span>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="employment_type">Employment Type</label>
+              <select id="employment_type" v-model="newCraftsperson.employment_type">
+                <option value="">Select type</option>
+                <option value="full_time">Full Time</option>
+                <option value="part_time">Part Time</option>
+                <option value="intern">Intern</option>
+                <option value="outsourced">Outsourced</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="hire_date">Hire Date</label>
+              <input type="date" id="hire_date" v-model="newCraftsperson.hire_date" required />
             </div>
           </div>
 
@@ -160,15 +160,15 @@
               <select id="status" v-model="newCraftsperson.status" required>
                 <option value="available">Available</option>
                 <option value="assigned">Assigned</option>
-                <option value="open">Open</option>
+                <option value="onboarding">Onboarding</option>
                 <option value="leave">Leave</option>
               </select>
             </div>
           </div>
 
-          <div class="form-group" v-if="newCraftsperson.status === 'assigned'">
-            <label for="assigned_until">Assignment End Date</label>
-            <input type="date" id="assigned_until" v-model="newCraftsperson.assigned_until" />
+          <div class="form-group" v-if="newCraftsperson.status === 'assigned' || newCraftsperson.status === 'leave'">
+            <label for="unavailable_until">Unavailable Until</label>
+            <input type="date" id="unavailable_until" v-model="newCraftsperson.unavailable_until" />
           </div>
 
           <div class="modal-actions">
@@ -185,7 +185,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import type { Craftsperson } from '@/types/craftsperson'
+import type { Craftsperson, EmploymentType } from '@/types/craftsperson'
 import { CraftspersonService } from '@/services/CraftspersonService'
 import { DatabaseApi } from '@/integration/api/DatabaseApi'
 import TitleBar from '@/components/TitleBar.vue'
@@ -194,7 +194,6 @@ const api = new DatabaseApi(import.meta.env.VITE_API_URL || 'http://localhost:30
 const craftspersonService = new CraftspersonService(api)
 const craftspeople = ref<Craftsperson[]>([])
 const showAddModal = ref(false)
-const skillsInput = ref('')
 const loading = ref(true)
 
 const newCraftsperson = ref<Omit<Craftsperson, 'id' | 'created_at' | 'updated_at'>>({
@@ -203,11 +202,9 @@ const newCraftsperson = ref<Omit<Craftsperson, 'id' | 'created_at' | 'updated_at
   email: '',
   title: '',
   status: 'available',
-  skills: [],
-  active: true,
-  current_project_count: 0,
-  total_projects_completed: 0,
-  assigned_until: '',
+  employment_type: undefined,
+  hire_date: new Date().toISOString().split('T')[0],
+  unavailable_until: undefined,
 })
 
 const loadCraftspeople = async () => {
@@ -234,11 +231,15 @@ const formatDate = (dateString: string) => {
   })
 }
 
-const updateSkills = () => {
-  newCraftsperson.value.skills = skillsInput.value
-    .split(',')
-    .map((skill) => skill.trim())
-    .filter((skill) => skill.length > 0)
+const formatEmploymentType = (type: EmploymentType) => {
+  const typeMap: Record<EmploymentType, string> = {
+    full_time: 'Full Time',
+    part_time: 'Part Time',
+    intern: 'Intern',
+    outsourced: 'Outsourced',
+    resigned: 'Resigned'
+  }
+  return typeMap[type] || type
 }
 
 const addCraftsperson = async () => {
@@ -278,13 +279,10 @@ const closeModal = () => {
     email: '',
     title: '',
     status: 'available',
-    skills: [],
-    active: true,
-    current_project_count: 0,
-    total_projects_completed: 0,
-    assigned_until: '',
+    employment_type: undefined,
+    hire_date: new Date().toISOString().split('T')[0],
+    unavailable_until: undefined,
   }
-  skillsInput.value = ''
 }
 </script>
 
@@ -321,6 +319,7 @@ const closeModal = () => {
   cursor: pointer;
   transition: all 0.2s ease;
   text-decoration: none;
+  margin-right: var(--spacing-sm);
 }
 
 .btn-primary {
@@ -402,10 +401,9 @@ const closeModal = () => {
   background: var(--color-background-soft);
 }
 
-.skills-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-xs);
+.employment-type {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
 }
 
 .badge {
@@ -413,11 +411,6 @@ const closeModal = () => {
   border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 500;
-}
-
-.badge-info {
-  background: var(--color-info-light);
-  color: var(--color-info);
 }
 
 .badge-available {
@@ -430,9 +423,9 @@ const closeModal = () => {
   color: var(--color-primary);
 }
 
-.badge-open {
-  background: var(--color-warning-light);
-  color: var(--color-warning);
+.badge-onboarding {
+  background: var(--color-info-light);
+  color: var(--color-info);
 }
 
 .badge-leave {
@@ -451,6 +444,10 @@ const closeModal = () => {
 
 .text-success {
   color: var(--color-success);
+}
+
+.text-info {
+  color: var(--color-info);
 }
 
 .text-muted {
@@ -554,13 +551,6 @@ const closeModal = () => {
   box-shadow: 0 0 0 3px var(--color-primary-light);
 }
 
-.skills-preview {
-  margin-top: var(--spacing-sm);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-xs);
-}
-
 .modal-actions {
   display: flex;
   justify-content: flex-end;
@@ -592,10 +582,6 @@ const closeModal = () => {
 
   .table td {
     padding: var(--spacing-md);
-  }
-
-  .skills-container {
-    max-width: 200px;
   }
 }
 </style>
