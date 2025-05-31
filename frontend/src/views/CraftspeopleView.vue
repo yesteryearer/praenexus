@@ -63,7 +63,7 @@
                       v-else-if="craftsperson.status === 'available'"
                       class="text-sm text-success"
                     >
-                      Available now
+                      Now
                     </span>
                     <span v-else-if="craftsperson.status === 'leave'" class="text-sm text-muted">
                       On leave

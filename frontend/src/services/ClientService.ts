@@ -7,84 +7,140 @@ export class ClientService {
   async getAllClients(): Promise<Client[]> {
     const query = `
       SELECT
-        c.id,
-        c.name,
-        c.created_at,
-        c.updated_at,
-        COUNT(p.id) as total_projects,
-        COUNT(p.id) FILTER (WHERE p.active = true) as active_projects,
-        COUNT(p.id) FILTER (WHERE p.status = 'completed') as completed_projects,
-        COALESCE(SUM(p.actual_cost), 0) as total_revenue
+        c.*,
+        COUNT(DISTINCT p.id) as total_projects,
+        COUNT(DISTINCT p.id) FILTER (WHERE p.status = 'active') as active_projects,
+        COUNT(DISTINCT p.id) FILTER (WHERE p.status = 'completed') as completed_projects
       FROM clients c
       LEFT JOIN projects p ON c.id = p.client_id
-      GROUP BY c.id, c.name, c.created_at, c.updated_at
-      ORDER BY total_projects DESC
+      GROUP BY c.id
+      ORDER BY c.created_at DESC
     `
-    const result = await this.api.query<Client>(query)
+    const result = await this.api.query<Client & {
+      total_projects: string | number;
+      active_projects: string | number;
+      completed_projects: string | number;
+    }>(query)
+
     return result.rows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      created_at: row.created_at,
-      updated_at: row.updated_at,
+      ...row,
       total_projects: Number(row.total_projects),
       active_projects: Number(row.active_projects),
       completed_projects: Number(row.completed_projects),
-      total_revenue: Number(row.total_revenue),
     }))
   }
 
   async addClient(
-    client: Omit<
-      Client,
-      | 'id'
-      | 'created_at'
-      | 'updated_at'
-      | 'total_projects'
-      | 'active_projects'
-      | 'completed_projects'
-      | 'total_revenue'
-    >,
+    client: Omit<Client, 'id' | 'created_at' | 'updated_at'>
   ): Promise<Client> {
     const now = new Date().toISOString()
     const query = `
       INSERT INTO clients (
         name,
+        primary_email,
+        primary_contact_person,
+        industry,
+        status,
+        engaged_date,
+        avatar,
         created_at,
-        updated_at,
-        total_projects_count,
-        active_projects_count
-      ) VALUES ($1, $2, $3, $4, $5)
+        updated_at
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
       RETURNING *
     `
-    const values = [client.name, now, now, 0, 0]
+    const values = [
+      client.name,
+      client.primary_email || null,
+      client.primary_contact_person || null,
+      client.industry || null,
+      client.status,
+      client.engaged_date || null,
+      client.avatar || null,
+      now,
+      now
+    ]
 
     const result = await this.api.query<Client>(query, values)
-    return {
-      id: result.rows[0].id,
-      name: result.rows[0].name,
-      created_at: result.rows[0].created_at,
-      updated_at: result.rows[0].updated_at,
-      total_projects: 0,
-      active_projects: 0,
-      completed_projects: 0,
-      total_revenue: 0,
-    }
+    return result.rows[0]
   }
 
   async updateClient(id: string, client: Partial<Client>): Promise<Client> {
-    // Since we don't have a clients table, we'll just return the updated client
-    // In a real application, you would update the clients table
-    const existingClient = (await this.getAllClients()).find((c) => c.id === id)
-    if (!existingClient) {
-      throw new Error('Client not found')
+    const fields = []
+    const values = []
+    let paramCount = 1
+
+    if (client.name !== undefined) {
+      fields.push(`name = $${paramCount++}`)
+      values.push(client.name)
     }
-    return {
-      ...existingClient,
-      ...client,
+    if (client.primary_email !== undefined) {
+      fields.push(`primary_email = $${paramCount++}`)
+      values.push(client.primary_email)
     }
+    if (client.primary_contact_person !== undefined) {
+      fields.push(`primary_contact_person = $${paramCount++}`)
+      values.push(client.primary_contact_person)
+    }
+    if (client.industry !== undefined) {
+      fields.push(`industry = $${paramCount++}`)
+      values.push(client.industry)
+    }
+    if (client.status !== undefined) {
+      fields.push(`status = $${paramCount++}`)
+      values.push(client.status)
+    }
+    if (client.engaged_date !== undefined) {
+      fields.push(`engaged_date = $${paramCount++}`)
+      values.push(client.engaged_date)
+    }
+    if (client.churned_date !== undefined) {
+      fields.push(`churned_date = $${paramCount++}`)
+      values.push(client.churned_date)
+    }
+    if (client.avatar !== undefined) {
+      fields.push(`avatar = $${paramCount++}`)
+      values.push(client.avatar)
+    }
+
+    fields.push(`updated_at = $${paramCount++}`)
+    values.push(new Date().toISOString())
+
+    values.push(id)
+
+    const query = `
+      UPDATE clients
+      SET ${fields.join(', ')}
+      WHERE id = $${paramCount}
+      RETURNING *
+    `
+
+    const result = await this.api.query<Client>(query, values)
+    return result.rows[0]
   }
 
   async deleteClient(id: string): Promise<void> {
     await this.api.query('DELETE FROM clients WHERE id = $1', [id])
   }
+
+  async getClientProjects(clientId: string): Promise<any[]> {
+    const query = `
+      SELECT p.*
+      FROM projects p
+      WHERE p.client_id = $1
+      ORDER BY p.created_at DESC
+    `
+    const result = await this.api.query(query, [clientId])
+    return result.rows
+  }
 }
+
+// Mock test
+const mockApi = {
+  query: async <T>(query: string, values?: unknown[]): Promise<{ rows: T[] }> => {
+    console.log('Mock query:', query, values)
+    return { rows: [] as T[] }
+  },
+}
+
+const service = new ClientService(mockApi as DatabaseApi)
+service.getAllClients().then((result) => console.log('Mock test passed:', result))

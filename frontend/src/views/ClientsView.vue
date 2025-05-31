@@ -31,7 +31,7 @@
                 <th>Name</th>
                 <th>Contact Person</th>
                 <th>Email</th>
-                <th>Phone</th>
+                <th>Industry</th>
                 <th>Status</th>
                 <th>Projects</th>
                 <th>Actions</th>
@@ -40,15 +40,15 @@
             <tbody>
               <tr v-for="client in clients" :key="client.id">
                 <td class="name-cell">{{ client.name }}</td>
-                <td>{{ (client as any).contact_person }}</td>
-                <td class="email-cell">{{ (client as any).email }}</td>
-                <td class="phone-cell">{{ (client as any).phone }}</td>
+                <td>{{ client.primary_contact_person || '-' }}</td>
+                <td class="email-cell">{{ client.primary_email || '-' }}</td>
+                <td>{{ client.industry || '-' }}</td>
                 <td>
-                  <span :class="['badge', (client as any).active ? 'badge-active' : 'badge-inactive']">
-                    {{ (client as any).active ? 'Active' : 'Inactive' }}
+                  <span :class="['badge', `badge-${client.status}`]">
+                    {{ client.status }}
                   </span>
                 </td>
-                <td class="projects-cell">{{ client.total_projects }}</td>
+                <td class="projects-cell">{{ (client as any).total_projects || 0 }}</td>
                 <td class="actions-cell">
                   <button @click="editClient(client)" class="btn btn-secondary">Edit</button>
                   <button @click="removeClient(client.id)" class="btn btn-danger">Remove</button>
@@ -95,42 +95,38 @@
           <div class="form-row">
             <div class="form-group">
               <label for="contact_person">Contact Person</label>
-              <input type="text" id="contact_person" v-model="(newClient as any).contact_person" required />
+              <input type="text" id="contact_person" v-model="newClient.primary_contact_person" />
             </div>
             <div class="form-group">
               <label for="email">Email</label>
-              <input type="email" id="email" v-model="(newClient as any).email" required />
+              <input type="email" id="email" v-model="newClient.primary_email" />
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
-              <label for="phone">Phone</label>
-              <input type="tel" id="phone" v-model="(newClient as any).phone" />
+              <label for="industry">Industry</label>
+              <input type="text" id="industry" v-model="newClient.industry" />
             </div>
             <div class="form-group">
               <label for="status">Status</label>
-              <select id="status" v-model="(newClient as any).active" required>
-                <option :value="true">Active</option>
-                <option :value="false">Inactive</option>
+              <select id="status" v-model="newClient.status" required>
+                <option value="prospect">Prospect</option>
+                <option value="active">Active</option>
+                <option value="paused">Paused</option>
+                <option value="churned">Churned</option>
               </select>
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="address">Address</label>
-            <textarea
-              id="address"
-              v-model="(newClient as any).address"
-              rows="3"
-            ></textarea>
+          <div class="form-group" v-if="newClient.status === 'active'">
+            <label for="engaged_date">Engaged Date</label>
+            <input type="date" id="engaged_date" v-model="newClient.engaged_date" />
           </div>
 
           <div class="modal-actions">
             <button type="button" @click="closeModal" class="btn btn-secondary">Cancel</button>
-            <button type="submit" class="btn btn-primary" :disabled="loading">
-              Add Client
-            </button>
+            <button type="submit" class="btn btn-primary" :disabled="loading">Add Client</button>
           </div>
         </form>
       </div>
@@ -139,8 +135,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import type { Client } from '@/types/client'
+import { ref, onMounted, watch } from 'vue'
+import type { Client, ClientStatus } from '@/types/client'
 import { ClientService } from '@/services/ClientService'
 import { DatabaseApi } from '@/integration/api/DatabaseApi'
 import TitleBar from '@/components/TitleBar.vue'
@@ -148,22 +144,28 @@ import TitleBar from '@/components/TitleBar.vue'
 const api = new DatabaseApi(import.meta.env.VITE_API_URL || 'http://localhost:3001')
 const clientService = new ClientService(api)
 
-const clients = ref<Client[]>([])
+const clients = ref<(Client & { total_projects?: number })[]>([])
 const showAddModal = ref(false)
 const loading = ref(true)
 
-const newClient = ref<any>({
+const newClient = ref<Omit<Client, 'id' | 'created_at' | 'updated_at'>>({
   name: '',
-  contact_person: '',
-  email: '',
-  phone: '',
-  address: '',
-  active: true,
-  total_projects: 0,
-  active_projects: 0,
-  completed_projects: 0,
-  total_revenue: 0,
+  primary_contact_person: '',
+  primary_email: '',
+  industry: '',
+  status: 'prospect',
+  engaged_date: undefined,
 })
+
+// Watch for status changes to set engaged date
+watch(
+  () => newClient.value.status,
+  (newStatus) => {
+    if (newStatus === 'active' && !newClient.value.engaged_date) {
+      newClient.value.engaged_date = new Date().toISOString().split('T')[0]
+    }
+  },
+)
 
 const loadClients = async () => {
   try {
@@ -184,7 +186,7 @@ const addClient = async () => {
   try {
     loading.value = true
     const client = await clientService.addClient(newClient.value)
-    clients.value.push(client)
+    await loadClients() // Reload to get updated project counts
     closeModal()
   } catch (error) {
     console.error('Failed to add client:', error)
@@ -213,15 +215,11 @@ const closeModal = () => {
   showAddModal.value = false
   newClient.value = {
     name: '',
-    contact_person: '',
-    email: '',
-    phone: '',
-    address: '',
-    active: true,
-    total_projects: 0,
-    active_projects: 0,
-    completed_projects: 0,
-    total_revenue: 0,
+    primary_contact_person: '',
+    primary_email: '',
+    industry: '',
+    status: 'prospect',
+    engaged_date: undefined,
   }
 }
 </script>
@@ -229,7 +227,7 @@ const closeModal = () => {
 <style scoped>
 .page-container {
   padding: var(--spacing-lg);
-  height: 100vh;
+  min-height: 100vh;
   width: 100%;
   overflow: hidden;
   background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
@@ -259,6 +257,7 @@ const closeModal = () => {
   cursor: pointer;
   transition: all 0.2s ease;
   text-decoration: none;
+  margin-right: var(--spacing-sm);
 }
 
 .btn-primary {
@@ -350,8 +349,7 @@ const closeModal = () => {
   color: var(--color-text);
 }
 
-.email-cell,
-.phone-cell {
+.email-cell {
   color: var(--color-text);
   opacity: 0.8;
   font-size: 0.875rem;
@@ -369,14 +367,24 @@ const closeModal = () => {
   font-weight: 500;
 }
 
+.badge-prospect {
+  background: var(--color-info-light);
+  color: var(--color-info);
+}
+
 .badge-active {
   background: var(--color-success-light);
   color: var(--color-success);
 }
 
-.badge-inactive {
-  background: var(--color-text-light);
-  color: var(--color-text-secondary);
+.badge-paused {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
+}
+
+.badge-churned {
+  background: var(--color-danger-light);
+  color: var(--color-danger);
 }
 
 .actions-cell {
@@ -463,8 +471,7 @@ const closeModal = () => {
 }
 
 .form-group input,
-.form-group select,
-.form-group textarea {
+.form-group select {
   width: 100%;
   padding: var(--spacing-md);
   border: 1px solid var(--color-border);
@@ -476,16 +483,10 @@ const closeModal = () => {
 }
 
 .form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
+.form-group select:focus {
   border-color: var(--color-primary);
   outline: none;
   box-shadow: 0 0 0 3px var(--color-primary-light);
-}
-
-.form-group textarea {
-  resize: vertical;
-  min-height: 80px;
 }
 
 .modal-actions {
