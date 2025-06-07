@@ -3,9 +3,9 @@ services:
     image: postgres:15
     container_name: praenexus-postgres
     environment:
-      POSTGRES_DB: praenexus_db
-      POSTGRES_USER: praenexus_user
-      POSTGRES_PASSWORD: praenexus_password
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
@@ -13,7 +13,7 @@ services:
       - ./database/schemas:/docker-entrypoint-initdb.d
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U praenexus_user -d praenexus_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -26,20 +26,21 @@ services:
       dockerfile: Dockerfile
     container_name: praenexus-backend
     ports:
-      - "3001:3001"
+      - "${BACKEND_PORT}:${BACKEND_PORT}"
     volumes:
       - ./backend:/app
       - /app/node_modules
     environment:
-      - NODE_ENV=development
-      - PORT=3001
+      - NODE_ENV=${NODE_ENV}
+      - PORT=${BACKEND_PORT}
       - DB_HOST=postgres
       - DB_PORT=5432
-      - DB_NAME=praenexus_db
-      - DB_USER=praenexus_user
-      - DB_PASSWORD=praenexus_password
-      - DB_SSL=false
-      - FRONTEND_URL=http://localhost:3000
+      - DB_NAME=${POSTGRES_DB}
+      - DB_USER=${POSTGRES_USER}
+      - DB_PASSWORD=${POSTGRES_PASSWORD}
+      - DB_SSL=${DB_SSL}
+      - FRONTEND_URL=${FRONTEND_URL}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
     depends_on:
       postgres:
         condition: service_healthy
@@ -53,13 +54,14 @@ services:
       dockerfile: Dockerfile
     container_name: praenexus-frontend
     ports:
-      - "3000:3000"
+      - "${FRONTEND_PORT}:3000"
     volumes:
       - ./frontend:/app
       - /app/node_modules
     environment:
-      - NODE_ENV=development
-      - VITE_API_URL=http://praenexus-backend:3001
+      - NODE_ENV=${NODE_ENV}
+      - VITE_API_URL=http://praenexus-backend:${BACKEND_PORT}
+      - VITE_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
     depends_on:
       - backend
     restart: unless-stopped

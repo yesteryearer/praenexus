@@ -84,6 +84,21 @@
           </div>
         </form>
       </div>
+      <div class="google-signin-container">
+        <GoogleSignInButton
+          class="google-btn"
+          :disabled="isLoading"
+          @success="handleGoogleSignIn"
+          @error="handleGoogleError"
+        >
+          <img
+            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+            alt="Google logo"
+            class="google-logo"
+          />
+          <span>Sign in with Google</span>
+        </GoogleSignInButton>
+      </div>
     </div>
   </div>
 </template>
@@ -93,6 +108,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { authService } from '@/services/AuthenticationService'
 import Toast from '@/components/Toast.vue'
+import { GoogleSignInButton } from 'vue3-google-signin'
 
 const router = useRouter()
 const email = ref('')
@@ -139,6 +155,29 @@ const handleSubmit = async () => {
   } finally {
     isLoading.value = false
   }
+}
+
+const handleGoogleSignIn = async (googleUser: any) => {
+  try {
+    error.value = ''
+    isLoading.value = true
+    showToast.value = false
+    if (!googleUser || !googleUser.credential) {
+      throw new Error('Google sign-in failed')
+    }
+    await authService.loginWithGoogle(googleUser.credential)
+    router.push('/home')
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Google authentication failed'
+    showToast.value = true
+  } finally {
+    isLoading.value = false
+  }
+}
+
+const handleGoogleError = () => {
+  error.value = 'Google sign-in failed'
+  showToast.value = true
 }
 </script>
 
@@ -301,5 +340,40 @@ const handleSubmit = async () => {
   background-color: transparent;
   color: var(--color-text);
   border: 1px solid var(--color-border);
+}
+
+.google-signin-container {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--spacing-lg);
+}
+.google-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  color: #444;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 10px 24px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+.google-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.google-btn:hover:not(:disabled) {
+  border-color: #4285f4;
+  box-shadow: 0 4px 12px rgba(66, 133, 244, 0.08);
+}
+.google-logo {
+  width: 22px;
+  height: 22px;
 }
 </style>

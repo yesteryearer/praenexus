@@ -4,28 +4,13 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- Application Tables
 
--- NOTE: This assumes that the user is authenticated via Google.
--- CREATE TABLE users (
---     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
---     email VARCHAR(255) UNIQUE NOT NULL,
---     google_id VARCHAR(255) UNIQUE NOT NULL,
---     craftsperson_id UUID UNIQUE REFERENCES craftspeople(id),
---     role VARCHAR(50) NOT NULL DEFAULT 'member' CHECK (role IN ('superadmin', 'admin', 'member', 'guest')),
---     is_active BOOLEAN DEFAULT true,
---     last_login_at TIMESTAMP WITH TIME ZONE,
---     failed_login_attempts INTEGER DEFAULT 0,
---     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
---     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
--- );
-
--- CREATE INDEX idx_users_email ON users(email);
--- CREATE INDEX idx_users_google_id ON users(google_id);
-
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     email VARCHAR(255) UNIQUE NOT NULL,
     name VARCHAR(255) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
+    password VARCHAR(255),  -- Nullable for Google-only users
+    google_id VARCHAR(255) UNIQUE,
+    auth_provider VARCHAR(50) DEFAULT 'local' CHECK (auth_provider IN ('local', 'google')),
     role VARCHAR(50) NOT NULL CHECK (role IN ('admin', 'employee', 'guest')),
     status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended', 'banned')),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -36,6 +21,15 @@ CREATE TABLE users (
     failed_login_attempts INTEGER DEFAULT 0,
     password_changed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Add indices for performance
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_google_id ON users(google_id);
+
+-- Add comments for clarity
+COMMENT ON COLUMN users.password IS 'Required for local auth, NULL for Google-only users';
+COMMENT ON COLUMN users.google_id IS 'Google OAuth2 unique identifier';
+COMMENT ON COLUMN users.auth_provider IS 'Authentication provider: local (email/password) or google';
 
 -- Liquid Tables
 

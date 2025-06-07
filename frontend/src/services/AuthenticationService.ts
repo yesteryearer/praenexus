@@ -40,13 +40,12 @@ class AuthenticationService {
     }
   }
 
-  public async login(email: string, password: string): Promise<User> {
+  public async loginWithGoogle(credential: string): Promise<User> {
     try {
       const response = await axios.post(
-        '/api/auth/login',
+        '/api/auth/google',
         {
-          email,
-          password,
+          credential,
         },
         {
           headers: {
@@ -71,7 +70,7 @@ class AuthenticationService {
     } catch (error) {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 401) {
-          throw new Error('Invalid email or password')
+          throw new Error('Invalid Google credentials')
         }
         if (error.response?.status === 500) {
           throw new Error('Server error. Please try again later')
@@ -80,35 +79,58 @@ class AuthenticationService {
           throw new Error('Network error. Please check your connection')
         }
       }
-      throw new Error('Authentication failed')
+      throw new Error('Google authentication failed')
     }
   }
 
-  public async register(email: string, password: string, name: string): Promise<User> {
+  public async login(email: string, password: string): Promise<User> {
     try {
-      const response = await axios.post(
-        '/api/auth/register',
-        {
-          email,
-          password,
-          name,
-        },
-        {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        },
-      )
+      const response = await axios.post('/api/auth/login', {
+        email,
+        password
+      })
 
       if (!response.data || !response.data.user) {
         throw new Error('Invalid response from server')
       }
 
       const user = response.data.user
-
       this.authState.value = {
         user,
-        isAuthenticated: true,
+        isAuthenticated: true
+      }
+
+      localStorage.setItem('user', JSON.stringify(user))
+      return user
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 401) {
+          throw new Error('Invalid credentials')
+        }
+        if (!error.response) {
+          throw new Error('Network error. Please check your connection')
+        }
+      }
+      throw new Error('Login failed')
+    }
+  }
+
+  public async register(email: string, password: string, name: string): Promise<User> {
+    try {
+      const response = await axios.post('/api/auth/register', {
+        email,
+        password,
+        name
+      })
+
+      if (!response.data || !response.data.user) {
+        throw new Error('Invalid response from server')
+      }
+
+      const user = response.data.user
+      this.authState.value = {
+        user,
+        isAuthenticated: true
       }
 
       localStorage.setItem('user', JSON.stringify(user))
@@ -116,10 +138,7 @@ class AuthenticationService {
     } catch (error) {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 409) {
-          throw new Error('Email already registered')
-        }
-        if (error.response?.status === 500) {
-          throw new Error('Server error. Please try again later')
+          throw new Error('User already exists')
         }
         if (!error.response) {
           throw new Error('Network error. Please check your connection')

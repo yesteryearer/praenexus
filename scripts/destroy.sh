@@ -4,34 +4,39 @@ echo "🔥 DESTROYING ALL DATABASE DATA AND CONTAINERS 🔥"
 echo "This will delete ALL data permanently!"
 echo ""
 
-# Stop and remove all containers
-echo "Stopping containers..."
-docker-compose down
+PROJECT_NAME=$(basename $(pwd))
 
-# Remove containers with force
-echo "Removing containers..."
-docker-compose rm -f
+echo "Stopping and removing everything defined in docker-compose..."
+docker-compose down -v --remove-orphans
 
-# Remove ALL volumes (not just project-specific ones)
-echo "Removing all volumes..."
+echo "Looking for project volumes..."
+docker volume ls | grep -E "(${PROJECT_NAME}_|praenexus)" | awk '{print $2}' | while read vol; do
+    echo "Removing volume: $vol"
+    docker volume rm "$vol" -f 2>/dev/null || true
+done
+
+echo "Removing postgres volume explicitly..."
+docker volume rm ${PROJECT_NAME}_postgres_data 2>/dev/null || true
+docker volume rm postgres_data 2>/dev/null || true
+docker volume rm praenexus_postgres_data 2>/dev/null || true
+
+echo "Removing dangling volumes..."
 docker volume prune -f
 
-# Remove the specific postgres volume if it exists
-echo "Removing postgres volume..."
-docker volume rm praenexus_postgres_data 2>/dev/null || true
-docker volume rm $(docker-compose config --volumes) 2>/dev/null || true
-
-# Remove any dangling containers
 echo "Removing any dangling containers..."
 docker container prune -f
 
-# Remove any postgres images (optional - uncomment if you want to redownload)
-# echo "Removing postgres images..."
-# docker image rm postgres:15 2>/dev/null || true
+echo "Removing stale and dangling images..."
+docker image prune -a -f
 
-# Clean docker system
 echo "Cleaning docker system..."
-docker system prune -f
+docker system prune -f --volumes
+
+echo "Cleaning build cache..."
+docker builder prune -af
+
+echo "Removing all build cache..."
+rm -rf ~/.docker/buildx
 
 echo ""
 echo "✅ DESTRUCTION COMPLETE!"

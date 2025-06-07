@@ -7,3 +7,4 @@
 - fix background gradient having dead spaces on the left and right
 - currently there are problems with allocation of members and tracking that in the projects, the allocation amount and also the refreshing of adding and removing people from teams
 - perhaps add the capability to add a new craftsperson to a team directly at inception
+- fix the `destroy.sh` script not removing previous builds properly in Docker Compoae desktop.
