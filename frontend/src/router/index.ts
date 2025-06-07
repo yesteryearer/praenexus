@@ -1,6 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
-import LoginView from '../views/LoginView.vue'
 import { authService } from '@/services/AuthenticationService'
 
 const router = createRouter({
@@ -8,29 +6,19 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: '/login',
-      meta: { requiresAuth: false },
+      name: 'home',
+      component: () => import('../views/HomeView.vue'),
+      meta: { requiresAuth: true },
     },
     {
       path: '/login',
       name: 'login',
-      component: LoginView,
-      meta: { requiresAuth: false },
-    },
-    {
-      path: '/home',
-      name: 'home',
-      component: HomeView,
-      meta: { requiresAuth: true },
+      component: () => import('../views/LoginView.vue'),
     },
     {
       path: '/about',
       name: 'about',
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
       component: () => import('../views/AboutView.vue'),
-      meta: { requiresAuth: true },
     },
     {
       path: '/craftspeople',
@@ -67,11 +55,6 @@ const router = createRouter({
       name: 'support',
       component: () => import('../views/SupportView.vue'),
       meta: { requiresAuth: true },
-    },
-    {
-      path: '/auth',
-      name: 'auth',
-      component: () => import('../views/AuthView.vue'),
     },
   ],
 })

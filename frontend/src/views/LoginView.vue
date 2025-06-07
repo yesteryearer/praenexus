@@ -14,90 +14,23 @@
       </div>
 
       <div class="auth-card card">
-        <div class="form-toggle">
-          <button
-            class="btn"
-            :class="{ active: !isRegister }"
-            @click.prevent="isRegister = false"
-            type="button"
+        <h2 class="heading-2">Enter the Agora</h2>
+
+        <div class="google-signin-container">
+          <GoogleSignInButton
+            class="google-btn"
+            :disabled="isLoading"
+            @success="handleGoogleSignIn"
+            @error="handleGoogleError"
           >
-            Sign in
-          </button>
-          <button
-            class="btn"
-            :class="{ active: isRegister }"
-            @click.prevent="isRegister = true"
-            type="button"
-          >
-            Register
-          </button>
+            <img
+              src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+              alt="Google logo"
+              class="google-logo"
+            />
+            <span>Sign in with Google</span>
+          </GoogleSignInButton>
         </div>
-
-        <h2 class="heading-2">
-          {{ isRegister ? 'Join the Assembly' : 'Enter the Agora' }}
-        </h2>
-
-        <form @submit.prevent="handleSubmit" class="login-form">
-          <div class="form-group">
-            <label for="email" class="form-label">Email address</label>
-            <input
-              id="email"
-              v-model="email"
-              name="email"
-              type="email"
-              required
-              class="form-input"
-              placeholder="Enter your email"
-              :disabled="isLoading"
-            />
-          </div>
-          <div class="form-group">
-            <label for="password" class="form-label">Password</label>
-            <input
-              id="password"
-              v-model="password"
-              name="password"
-              type="password"
-              required
-              class="form-input"
-              placeholder="Enter your password"
-              :disabled="isLoading"
-            />
-          </div>
-          <div v-if="isRegister" class="form-group">
-            <label for="confirmPassword" class="form-label">Confirm Password</label>
-            <input
-              id="confirmPassword"
-              v-model="confirmPassword"
-              name="confirmPassword"
-              type="password"
-              required
-              class="form-input"
-              placeholder="Confirm your password"
-              :disabled="isLoading"
-            />
-          </div>
-          <div class="submit-container">
-            <button type="submit" class="btn" :disabled="isLoading">
-              {{ isLoading ? 'Processing...' : isRegister ? 'Create Account' : 'Sign in' }}
-            </button>
-          </div>
-        </form>
-      </div>
-      <div class="google-signin-container">
-        <GoogleSignInButton
-          class="google-btn"
-          :disabled="isLoading"
-          @success="handleGoogleSignIn"
-          @error="handleGoogleError"
-        >
-          <img
-            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-            alt="Google logo"
-            class="google-logo"
-          />
-          <span>Sign in with Google</span>
-        </GoogleSignInButton>
       </div>
     </div>
   </div>
@@ -111,51 +44,9 @@ import Toast from '@/components/Toast.vue'
 import { GoogleSignInButton } from 'vue3-google-signin'
 
 const router = useRouter()
-const email = ref('')
-const password = ref('')
-const confirmPassword = ref('')
-const isRegister = ref(false)
 const isLoading = ref(false)
 const error = ref('')
 const showToast = ref(false)
-
-const handleSubmit = async () => {
-  try {
-    error.value = ''
-    isLoading.value = true
-    showToast.value = false
-
-    if (isRegister.value) {
-      if (password.value !== confirmPassword.value) {
-        error.value = 'Passwords do not match'
-        showToast.value = true
-        isLoading.value = false
-        return
-      }
-      try {
-        await authService.register(email.value, password.value, email.value.split('@')[0])
-        isRegister.value = false
-        email.value = ''
-        password.value = ''
-        confirmPassword.value = ''
-        error.value = ''
-      } catch (err) {
-        error.value = err instanceof Error ? err.message : 'Registration failed'
-        showToast.value = true
-        isLoading.value = false
-        return
-      }
-    }
-
-    await authService.login(email.value, password.value)
-    router.push('/home')
-  } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Authentication failed'
-    showToast.value = true
-  } finally {
-    isLoading.value = false
-  }
-}
 
 const handleGoogleSignIn = async (googleUser: any) => {
   try {
@@ -166,7 +57,7 @@ const handleGoogleSignIn = async (googleUser: any) => {
       throw new Error('Google sign-in failed')
     }
     await authService.loginWithGoogle(googleUser.credential)
-    router.push('/home')
+    router.push('/')
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Google authentication failed'
     showToast.value = true

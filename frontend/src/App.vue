@@ -70,7 +70,7 @@ const handleStats = () => {
 
     <main :class="['main-content', { 'full-width': !showHeader }]">
       <div v-if="showHeader" class="user-info-bar">
-        <span class="user-name">{{ currentUser?.email }}</span>
+        <span class="user-name">{{ currentUser?.name }}</span>
         <button class="icon-button settings-button" @click="handleSettings">
           <svg
             xmlns="http://www.w3.org/2000/svg"
