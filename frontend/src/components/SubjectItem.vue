@@ -58,6 +58,7 @@
   opacity: 0.9;
   transition: opacity 0.3s ease;
   padding-left: var(--spacing-lg);
+  padding-right: var(--spacing-xl);
 }
 
 .item:hover .details {
@@ -118,6 +119,7 @@ h3 {
 
   .details {
     padding-left: var(--spacing-xl);
+    padding-right: var(--spacing-2xl);
   }
 }
 
@@ -140,6 +142,7 @@ h3 {
 
   .details {
     padding-left: var(--spacing-2xl);
+    padding-right: var(--spacing-3xl);
   }
 }
 </style>

@@ -173,13 +173,17 @@ const handleStats = () => {
 
 nav {
   width: 100%;
-  margin-top: auto;
+  flex: 1;
+  display: flex;
+  align-items: stretch;
 }
 
 .nav-links {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  justify-content: space-evenly;
+  width: 100%;
+  height: 100%;
 }
 
 nav a {

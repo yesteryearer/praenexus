@@ -366,7 +366,7 @@ import TitleBar from '@/components/TitleBar.vue'
   height: 48px;
   object-fit: contain;
   border-radius: var(--radius-sm);
-  transition: all var(--transition-smooth);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   filter: hue-rotate(200deg) saturate(0.7) brightness(0.55);
   position: relative;
   z-index: 1;
@@ -374,7 +374,7 @@ import TitleBar from '@/components/TitleBar.vue'
 
 .value-item:hover .value-gif {
   transform: scale(1.1);
-  filter: hue-rotate(30deg) saturate(1.3) brightness(1.1);
+  filter: hue-rotate(12deg) saturate(1.5) brightness(0.95);
 }
 
 .value-content {
