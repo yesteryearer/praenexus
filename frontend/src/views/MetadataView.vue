@@ -2,10 +2,10 @@
   <div class="page-container page-container-sm">
     <TitleBar title="Metadata" subtitle="metagnosis" />
     <div class="content">
-      <p class="text-lg">A place for all things metadata. Coming soon. The temporal intelligence layer.
-
-        Metadata: The Eternal Mirror
-In the spirit of Zen's Indra's Net - where each jewel reflects all others - let us craft the cosmic snapshot system:
+      <p class="text-lg">
+        A place for all things metadata. Coming soon. The temporal intelligence layer. Metadata: The
+        Eternal Mirror In the spirit of Zen's Indra's Net - where each jewel reflects all others -
+        let us craft the cosmic snapshot system:
       </p>
     </div>
   </div>
@@ -25,5 +25,6 @@ import TitleBar from '@/components/TitleBar.vue'
 .content {
   margin-top: var(--spacing-xl);
   line-height: 1.6;
+  padding: 0 var(--spacing-xl);
 }
 </style>

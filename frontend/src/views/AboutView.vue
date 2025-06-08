@@ -1,18 +1,18 @@
 <template>
   <div class="about">
-    <TitleBar title="Purpose Beyond Profit" subtitle="Ethos" />
+    <TitleBar title="About" subtitle="ethos" />
 
-    <div class="hero">
-      <h1>
+    <div class="hero card">
+      <h1 class="text-center">Purpose Beyond Profit</h1>
+      <br />
+      <p class="text-center text-lg">
         Praelexis is home to virtuosos—software engineers, data scientists, and machine learning
         architects who transform complex challenges into elegant solutions. Our culture thrives on
         intellectual curiosity and technical mastery.
         <br />
         <br />
-        <div class="text-center">
-          <em>Praelexis crafts responsible AI for a sustainable future.</em>
-        </div>
-      </h1>
+        <em>Praelexis crafts responsible AI for a sustainable future.</em>
+      </p>
     </div>
 
     <div class="etymology card">
@@ -196,23 +196,14 @@ import TitleBar from '@/components/TitleBar.vue'
 
 .hero {
   width: 100%;
+  max-width: 800px;
   opacity: 0;
   animation: fadeIn var(--transition-base) forwards;
 }
 
-.hero h1 {
-  font-size: var(--text-lg);
-  line-height: 1.8;
-  font-weight: 300;
-  color: var(--color-heading);
-  max-width: 700px;
-  margin: 0 auto;
-  text-align: left;
-  letter-spacing: -0.02em;
-}
-
 .etymology {
   width: 100%;
+  max-width: 900px;
   opacity: 0;
   animation: fadeIn var(--transition-base) 0.3s forwards;
 }
@@ -309,6 +300,7 @@ import TitleBar from '@/components/TitleBar.vue'
 
 .values {
   width: 100%;
+  max-width: 800px;
   opacity: 0;
   animation: fadeIn var(--transition-base) 0.4s forwards;
 }
@@ -418,6 +410,7 @@ import TitleBar from '@/components/TitleBar.vue'
 
 .quotes {
   width: 100%;
+  max-width: 750px;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-lg);

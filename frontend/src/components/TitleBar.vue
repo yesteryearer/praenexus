@@ -25,6 +25,7 @@ defineProps<Props>()
   justify-content: center;
   position: relative;
   flex-shrink: 0;
+  padding: 0 var(--spacing-xl);
 }
 
 .title-content {

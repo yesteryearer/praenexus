@@ -11,7 +11,7 @@
         >.
         <br />
         <br />
-        <em>Please do </em>try and break the application in everyway possible!
+        <em>Please do </em>try and break the application in every way possible!
       </p>
       <div class="divider"></div>
       <img src="@/assets/snufkin-chillin.jpg" alt="Snufkin chilling" class="snufkin-image" />

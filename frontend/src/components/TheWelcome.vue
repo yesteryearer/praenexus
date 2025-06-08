@@ -41,8 +41,8 @@ import SupportIcon from './icons/IconSupport.vue'
           </template>
 
           <span class="description">
-            Our talent constellation forms purpose-built teams, each a center of excellence dedicated
-            to pushing the boundaries of their domain.
+            Our talent constellation forms purpose-built teams, each a center of excellence
+            dedicated to pushing the boundaries of their domain.
           </span>
         </SubjectItem>
       </router-link>
@@ -62,8 +62,8 @@ import SupportIcon from './icons/IconSupport.vue'
           </template>
 
           <span class="description">
-            We partner with visionary organizations, guiding them through transformative journeys via
-            strategic consultancy and bespoke engagements.
+            We partner with visionary organizations, guiding them through transformative journeys
+            via strategic consultancy and bespoke engagements.
           </span>
         </SubjectItem>
       </router-link>
@@ -118,7 +118,7 @@ import SupportIcon from './icons/IconSupport.vue'
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: var(--spacing-md) var(--spacing-md) var(--spacing-xl);
+  padding: var(--spacing-md) var(--spacing-xl) var(--spacing-xl);
 }
 
 .welcome-flow {
@@ -193,7 +193,8 @@ import SupportIcon from './icons/IconSupport.vue'
   position: absolute;
   width: 1px;
   height: 100%;
-  background: linear-gradient(to bottom,
+  background: linear-gradient(
+    to bottom,
     rgba(var(--color-border-rgb), 0.2),
     rgba(var(--color-border-rgb), 0.5),
     rgba(var(--color-border-rgb), 0.2)
@@ -225,7 +226,8 @@ import SupportIcon from './icons/IconSupport.vue'
   transform: translateX(-50%);
   width: 60px;
   height: 1px;
-  background: linear-gradient(to right,
+  background: linear-gradient(
+    to right,
     transparent,
     rgba(var(--color-border-rgb), 0.4),
     transparent
@@ -272,15 +274,33 @@ import SupportIcon from './icons/IconSupport.vue'
   animation: flowIn 0.6s ease forwards;
 }
 
-.welcome-flow > *:nth-child(1) { animation-delay: 0.1s; }
-.welcome-flow > *:nth-child(2) { animation-delay: 0.15s; }
-.welcome-flow > *:nth-child(3) { animation-delay: 0.2s; }
-.welcome-flow > *:nth-child(4) { animation-delay: 0.25s; }
-.welcome-flow > *:nth-child(5) { animation-delay: 0.3s; }
-.welcome-flow > *:nth-child(6) { animation-delay: 0.35s; }
-.welcome-flow > *:nth-child(7) { animation-delay: 0.4s; }
-.welcome-flow > *:nth-child(8) { animation-delay: 0.45s; }
-.welcome-flow > *:nth-child(9) { animation-delay: 0.5s; }
+.welcome-flow > *:nth-child(1) {
+  animation-delay: 0.1s;
+}
+.welcome-flow > *:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.welcome-flow > *:nth-child(3) {
+  animation-delay: 0.2s;
+}
+.welcome-flow > *:nth-child(4) {
+  animation-delay: 0.25s;
+}
+.welcome-flow > *:nth-child(5) {
+  animation-delay: 0.3s;
+}
+.welcome-flow > *:nth-child(6) {
+  animation-delay: 0.35s;
+}
+.welcome-flow > *:nth-child(7) {
+  animation-delay: 0.4s;
+}
+.welcome-flow > *:nth-child(8) {
+  animation-delay: 0.45s;
+}
+.welcome-flow > *:nth-child(9) {
+  animation-delay: 0.5s;
+}
 
 @keyframes flowIn {
   from {

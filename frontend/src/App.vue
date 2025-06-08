@@ -55,7 +55,7 @@ const handleStats = () => {
 
         <nav>
           <div class="nav-links">
-            <RouterLink to="/home" class="link">Home</RouterLink>
+            <RouterLink to="/" class="link">Home</RouterLink>
             <RouterLink to="/about" class="link">About</RouterLink>
             <RouterLink to="/craftspeople" class="link">Craftspeople</RouterLink>
             <RouterLink to="/teams" class="link">Teams</RouterLink>
@@ -140,7 +140,7 @@ const handleStats = () => {
 
 .main-content {
   width: calc(100vw - 280px);
-  padding: var(--spacing-xl) var(--spacing-2xl);
+  padding: var(--spacing-xl) 0;
   margin-left: 280px;
   display: flex;
   flex-direction: column;
@@ -152,7 +152,6 @@ const handleStats = () => {
 
 .main-content > * {
   width: 100%;
-  max-width: min(1400px, calc(100vw - 360px));
 }
 
 .logo {
@@ -229,21 +228,13 @@ nav a.router-link-exact-active {
 
 @media (max-width: 1600px) {
   .main-content {
-    padding: var(--spacing-xl) var(--spacing-xl);
-  }
-
-  .main-content > * {
-    max-width: min(1200px, calc(100vw - 340px));
+    padding: var(--spacing-xl) 0;
   }
 }
 
 @media (max-width: 1200px) {
   .main-content {
-    padding: var(--spacing-lg) var(--spacing-xl);
-  }
-
-  .main-content > * {
-    max-width: min(1000px, calc(100vw - 320px));
+    padding: var(--spacing-lg) 0;
   }
 }
 
@@ -264,11 +255,7 @@ nav a.router-link-exact-active {
   .main-content {
     width: 100%;
     margin-left: 0;
-    padding: var(--spacing-lg);
-  }
-
-  .main-content > * {
-    max-width: 100%;
+    padding: var(--spacing-lg) 0;
   }
 
   .logo {
