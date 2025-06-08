@@ -94,6 +94,7 @@ const handleGoogleError = () => {
   max-width: 420px;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--spacing-xl);
   padding: var(--spacing-md);
   margin: auto;
@@ -125,10 +126,14 @@ const handleGoogleError = () => {
 .auth-card {
   padding: var(--spacing-xl);
   width: 100%;
+  max-width: 420px;
   background: var(--color-background);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-md);
   transition: all var(--transition-base);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .form-toggle {

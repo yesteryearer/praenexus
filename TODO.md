@@ -9,3 +9,4 @@
 - perhaps add the capability to add a new craftsperson to a team directly at inception
 - fix the `destroy.sh` script not removing previous builds properly in Docker Compoae desktop.
 - figure out why after successfully signing in, sometimes after being routed to home, when you return, there is nothing on the home page
+- fix the spacing on the home page, somehow Claude isn't getting this right — i.e. overengineering

@@ -11,7 +11,7 @@ CREATE TABLE users (
     password VARCHAR(255),  -- Nullable for Google-only users
     google_id VARCHAR(255) UNIQUE,
     auth_provider VARCHAR(50) DEFAULT 'local' CHECK (auth_provider IN ('local', 'google')),
-    role VARCHAR(50) NOT NULL CHECK (role IN ('admin', 'employee', 'guest')),
+    role VARCHAR(50) NOT NULL CHECK (role IN ('superadmin', 'admin', 'employee', 'guest')),
     status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended', 'banned')),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,

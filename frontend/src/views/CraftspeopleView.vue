@@ -1,5 +1,5 @@
 <template>
-  <div class="page-container">
+  <div class="page-container page-container-sm">
     <TitleBar title="Craftspeople" subtitle="demopolis" />
 
     <div class="card">
@@ -68,7 +68,10 @@
                     <span v-else-if="craftsperson.status === 'leave'" class="text-sm text-muted">
                       On leave
                     </span>
-                    <span v-else-if="craftsperson.status === 'onboarding'" class="text-sm text-info">
+                    <span
+                      v-else-if="craftsperson.status === 'onboarding'"
+                      class="text-sm text-info"
+                    >
                       Onboarding
                     </span>
                     <span v-else class="text-sm"> Status pending </span>
@@ -166,7 +169,10 @@
             </div>
           </div>
 
-          <div class="form-group" v-if="newCraftsperson.status === 'assigned' || newCraftsperson.status === 'leave'">
+          <div
+            class="form-group"
+            v-if="newCraftsperson.status === 'assigned' || newCraftsperson.status === 'leave'"
+          >
             <label for="unavailable_until">Unavailable Until</label>
             <input type="date" id="unavailable_until" v-model="newCraftsperson.unavailable_until" />
           </div>
@@ -237,7 +243,7 @@ const formatEmploymentType = (type: EmploymentType) => {
     part_time: 'Part Time',
     intern: 'Intern',
     outsourced: 'Outsourced',
-    resigned: 'Resigned'
+    resigned: 'Resigned',
   }
   return typeMap[type] || type
 }
@@ -288,10 +294,11 @@ const closeModal = () => {
 
 <style scoped>
 .page-container {
-  padding: var(--spacing-lg);
-  width: 100%;
-  min-height: 100vh;
+  opacity: 0;
+  animation: fadeIn var(--transition-base) forwards;
   background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
+  min-height: 100vh;
+  width: 100%;
   overflow: hidden;
 }
 

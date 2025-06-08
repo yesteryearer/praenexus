@@ -1,5 +1,5 @@
 <template>
-  <div class="page-container">
+  <div class="page-container page-container-sm">
     <TitleBar title="Teams" subtitle="synergoi" />
 
     <div class="card">
@@ -66,7 +66,9 @@
                   <td class="members-cell">{{ team.active_member_count || 0 }}</td>
                   <td class="date-cell">{{ formatDate(team.formed_date) }}</td>
                   <td class="actions-cell">
-                    <button @click="showTeamMembers(team)" class="btn btn-secondary">Members</button>
+                    <button @click="showTeamMembers(team)" class="btn btn-secondary">
+                      Members
+                    </button>
                     <button @click="editTeam(team)" class="btn btn-secondary">Edit</button>
                     <button @click="removeTeam(team.id)" class="btn btn-danger">Remove</button>
                   </td>
@@ -129,12 +131,7 @@
         <form @submit.prevent="addTeam" class="modal-body">
           <div class="form-group">
             <label for="name">Team Name</label>
-            <input
-              type="text"
-              id="name"
-              v-model="newTeam.name"
-              required
-            />
+            <input type="text" id="name" v-model="newTeam.name" required />
           </div>
 
           <div class="form-group">
@@ -149,11 +146,7 @@
 
           <div class="modal-actions">
             <button type="button" @click="closeModal" class="btn btn-secondary">Cancel</button>
-            <button
-              type="submit"
-              class="btn btn-primary"
-              :disabled="!newTeam.name || loading"
-            >
+            <button type="submit" class="btn btn-primary" :disabled="!newTeam.name || loading">
               Create Team
             </button>
           </div>
@@ -211,7 +204,8 @@
                   :key="craftsperson.id"
                   :value="craftsperson.id"
                 >
-                  {{ craftsperson.name }} {{ craftsperson.surname }} - {{ craftsperson.title || 'No title' }}
+                  {{ craftsperson.name }} {{ craftsperson.surname }} -
+                  {{ craftsperson.title || 'No title' }}
                 </option>
               </select>
             </div>
@@ -415,11 +409,12 @@ const toggleTeamExpand = async (teamId: string) => {
 
 <style scoped>
 .page-container {
-  padding: var(--spacing-lg);
+  opacity: 0;
+  animation: fadeIn var(--transition-base) forwards;
+  background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
   min-height: 100vh;
   width: 100%;
   overflow: hidden;
-  background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
 }
 
 .card {

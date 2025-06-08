@@ -1,5 +1,5 @@
 <template>
-  <div class="page-container">
+  <div class="page-container page-container-sm">
     <TitleBar title="Projects" subtitle="pragma" />
 
     <div class="card">
@@ -595,12 +595,12 @@ const closeModal = () => {
 
 <style scoped>
 .page-container {
-  padding: var(--spacing-lg);
+  opacity: 0;
+  animation: fadeIn var(--transition-base) forwards;
+  background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
   min-height: 100vh;
   width: 100%;
   overflow: hidden;
-  background: transparent;
-  background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
 }
 
 .card {

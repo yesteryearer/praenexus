@@ -148,6 +148,7 @@ const handleStats = () => {
   min-height: 100vh;
   max-width: none;
   position: relative;
+  background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
 }
 
 .main-content > * {
@@ -330,6 +331,7 @@ nav a.router-link-exact-active {
   width: 100vw;
   margin-left: 0;
   padding: var(--spacing-xl);
+  background: linear-gradient(to bottom, var(--color-background), var(--color-background-soft));
 }
 
 .main-content.full-width > * {
