@@ -12,7 +12,7 @@ const router = useRouter()
 const isAuthenticated = computed(() => authService.isUserAuthenticated())
 const requiresAuth = computed(() => route.meta.requiresAuth !== false)
 const showHeader = computed(() => isAuthenticated.value && requiresAuth.value)
-const currentUser = computed(() => authService.getCurrentUser())
+const currentUser = computed(() => authService.getUser())
 
 // Add a computed property to check if we're on an auth page
 const isAuthPage = computed(() => route.path === '/login' || route.path === '/register')

@@ -8,3 +8,4 @@
 - currently there are problems with allocation of members and tracking that in the projects, the allocation amount and also the refreshing of adding and removing people from teams
 - perhaps add the capability to add a new craftsperson to a team directly at inception
 - fix the `destroy.sh` script not removing previous builds properly in Docker Compoae desktop.
+- figure out why after successfully signing in, sometimes after being routed to home, when you return, there is nothing on the home page
