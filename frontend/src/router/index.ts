@@ -81,7 +81,7 @@ router.beforeEach((to, from, next) => {
     next('/login')
   } else if (to.path === '/login' && isAuthenticated) {
     console.log('Redirecting to home: User already authenticated')
-    next('/home')
+    next('/')
   } else {
     console.log('Proceeding with navigation')
     next()

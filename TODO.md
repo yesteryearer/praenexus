@@ -7,3 +7,4 @@
 - fix the `destroy.sh` script not removing previous builds properly in Docker Compoae desktop.
 - figure out why after successfully signing in, sometimes after being routed to home, when you return, there is nothing on the home page
 - fix the spacing on the home page, somehow Claude isn't getting this right — i.e. overengineering
+- BIG ONE: when refreshing navbar disappears, for instance: when on the about page and refresh

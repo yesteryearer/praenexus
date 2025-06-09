@@ -33,10 +33,27 @@ class AuthenticationService {
   }
 
   private initializeAuthState(): void {
-    localStorage.removeItem('user')
-    this.authState.value = {
-      user: null,
-      isAuthenticated: false,
+    const storedUser = localStorage.getItem('user')
+    if (storedUser) {
+      try {
+        const user = JSON.parse(storedUser)
+        this.authState.value = {
+          user,
+          isAuthenticated: true,
+        }
+      } catch (error) {
+        console.error('Failed to parse stored user data:', error)
+        localStorage.removeItem('user')
+        this.authState.value = {
+          user: null,
+          isAuthenticated: false,
+        }
+      }
+    } else {
+      this.authState.value = {
+        user: null,
+        isAuthenticated: false,
+      }
     }
   }
 

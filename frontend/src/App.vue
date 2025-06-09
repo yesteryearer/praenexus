@@ -20,7 +20,7 @@ const isAuthPage = computed(() => route.path === '/login' || route.path === '/re
 // Watch for authentication changes when on auth pages
 watch(isAuthenticated, (newValue) => {
   if (newValue && isAuthPage.value) {
-    router.push('/home')
+    router.push('/')
   }
 })
 
