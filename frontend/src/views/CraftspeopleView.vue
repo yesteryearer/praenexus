@@ -190,7 +190,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onActivated } from 'vue'
 import type { Craftsperson, EmploymentType } from '@/types/craftsperson'
 import { CraftspersonService } from '@/services/CraftspersonService'
 import { DatabaseApi } from '@/integration/api/DatabaseApi'
@@ -225,6 +225,10 @@ const loadCraftspeople = async () => {
 }
 
 onMounted(() => {
+  loadCraftspeople()
+})
+
+onActivated(() => {
   loadCraftspeople()
 })
 

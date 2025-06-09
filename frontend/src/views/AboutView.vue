@@ -3,16 +3,17 @@
     <TitleBar title="About" subtitle="ethos" />
 
     <div class="hero card">
-      <h1 class="text-center">Purpose Beyond Profit</h1>
-      <br />
-      <p class="text-center text-lg">
-        Praelexis is home to virtuosos—software engineers, data scientists, and machine learning
-        architects who transform complex challenges into elegant solutions. Our culture thrives on
-        intellectual curiosity and technical mastery.
-        <br />
-        <br />
-        <em>Praelexis crafts responsible AI for a sustainable future.</em>
-      </p>
+      <div class="hero-content">
+        <h1 class="text-center">Purpose Beyond Profit</h1>
+        <p class="text-center text-base hero-description">
+          Praelexis is home to virtuosos—software engineers, data scientists, and machine learning
+          architects who transform complex challenges into elegant solutions. Our culture thrives on
+          intellectual curiosity and technical mastery.
+        </p>
+        <p class="text-center hero-tagline">
+          <em>Praelexis crafts responsible AI for a sustainable future.</em>
+        </p>
+      </div>
     </div>
 
     <div class="etymology card">
@@ -25,10 +26,10 @@
         </div>
         <div class="details">
           <p class="definition">
-            prefix: (used especially in words regarded as Latin or relating to Roman antiquity)
-            equivalent to pre-.
+            prefix: earlier than, prior to, before. (used especially in words regarded as Latin or
+            relating to Roman antiquity) equivalent to pre-.
           </p>
-          <p class="origin">Origin: from Latin.</p>
+          <p class="origin">Origin: from Latin prae, meaning 'in front of, before'.</p>
         </div>
       </div>
 
@@ -191,19 +192,47 @@ import TitleBar from '@/components/TitleBar.vue'
     var(--color-background-soft) 70%,
     var(--color-background-soft)
   );
-  gap: clamp(var(--spacing-lg), 4vh, var(--spacing-xl));
+  gap: clamp(var(--spacing-2xl), 5vh, var(--spacing-3xl));
 }
 
 .hero {
   width: 100%;
   max-width: 800px;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   opacity: 0;
   animation: fadeIn var(--transition-base) forwards;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+  align-items: center;
+}
+
+.hero-description {
+  margin: 0;
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+.hero-tagline {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--color-heading);
+  opacity: 0.9;
 }
 
 .etymology {
   width: 100%;
   max-width: 900px;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   opacity: 0;
   animation: fadeIn var(--transition-base) 0.3s forwards;
 }
@@ -301,6 +330,10 @@ import TitleBar from '@/components/TitleBar.vue'
 .values {
   width: 100%;
   max-width: 800px;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   opacity: 0;
   animation: fadeIn var(--transition-base) 0.4s forwards;
 }
@@ -419,6 +452,10 @@ import TitleBar from '@/components/TitleBar.vue'
 
 .quote {
   position: relative;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   opacity: 0;
   animation: fadeIn var(--transition-base) 0.6s forwards;
   transition: all var(--transition-smooth);
@@ -496,8 +533,12 @@ import TitleBar from '@/components/TitleBar.vue'
 .ma-section {
   width: 100%;
   max-width: 600px;
+  min-height: 180px;
   margin: 0 auto;
   padding: var(--spacing-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: linear-gradient(135deg, var(--color-background), var(--color-background-soft));
   border: 1px solid var(--color-border);
   opacity: 0;
